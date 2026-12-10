@@ -37,11 +37,11 @@ Run `enan_rungen` with no arguments for the full list.
 |---|---|---|
 | `minima_wb97x3c` | wB97X-3c SP → r2SCAN-3c opt + freq → wB97M-D4rev/def2-TZVP(-f) SP | minima (default) |
 | `minima_wb97m_opt` | r2SCAN-3c opt → wB97M-D4rev/def2-TZVP(-f) opt + freq | small ensembles needing better geometries |
-| `ts_wb97m` | wB97M-D4rev/def2-TZVP(-f) SP → OptTS + freq | transition states |
+| `ts_wb97m` | wB97M-D4rev/def2-TZVP(-f) OptTS + freq | transition states |
 
 The templates are for neutral singlets in the gas phase. For anything else, copy one, edit it and pass the copy to `-P`. The [protocol guide](https://github.com/andre-cloud/ensemble_analyzer/blob/main/docs/source/user_guide/protocol.md) lists every key, e.g. `"solvent": {"solvent": "toluene", "smd": true}`, `charge` and `mult`, which are set per step. Atom indices start at 0.
 
-For `ts_wb97m`, copy it and fill in `loc_freq` with the reacting atoms, e.g. `[[7, 8, 6]]`. EnAn then checks that each conformer's imaginary mode involves those atoms.
+For `ts_wb97m`, copy it and fill in `loc_freq` with the reacting atoms, e.g. `[[0, 1, 2, 3], [4, 5, 6, 7, 8, 9]]` (0-based, one group per fragment). EnAn then checks that each conformer's imaginary mode involves those atoms.
 
 ## Good to know
 

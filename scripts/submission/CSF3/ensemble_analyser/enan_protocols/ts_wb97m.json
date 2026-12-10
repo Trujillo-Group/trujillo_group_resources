@@ -2,18 +2,11 @@
     "0": {
         "functional": "wB97M-D4rev",
         "basis": "def2-TZVP(-f)",
-        "cluster": 5,
-        "add_input": "! TightSCF DEFGRID3",
-        "comment": "wB97M-D4rev/def2-TZVP(-f) single points on the whole ensemble, then keep the lowest conformer of each of 5 K-means clusters (clustering is skipped below 50 conformers)"
-    },
-    "1": {
-        "functional": "wB97M-D4rev",
-        "basis": "def2-TZVP(-f)",
+        "opt": true,
         "ts": true,
         "freq": true,
-        "read_orbitals": "0",
-        "loc_freq": "EDIT_LOC_FREQ e.g. [[7, 8, 6]]",
-        "add_input": "! TightSCF DEFGRID3\n%geom\n  calc_hess true\n  recalc_hess 50\n  maxiter 140\nend\n%freq\n  temp __T__\nend",
-        "comment": "OptTS + Freq of the survivors; loc_freq = 0-based reacting atoms, used to check that each imaginary mode involves them"
+        "loc_freq": "EDIT_LOC_FREQ e.g. [[0, 1, 2, 3], [4, 5, 6, 7, 8, 9]]",
+        "add_input": "! TightSCF DEFGRID3\n%freq temp __T__ end",
+        "comment": "TS optimization with fragment-based imag mode validation"
     }
 }
