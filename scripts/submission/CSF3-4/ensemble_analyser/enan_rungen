@@ -4,6 +4,7 @@
 # a SLURM job script that refines a conformer ensemble
 # (e.g. a GOAT finalensemble) with ensemble_analyzer (EnAn)
 # -g N runs cores/N conformers at once with N cores each
+# Afterwards: enan_boltz <dir> -T <T> for the Boltzmann-averaged G
 
 # --- Default values ---
 CORES=40
@@ -26,17 +27,17 @@ TEMPLATES="${ENAN_PROTOCOLS:-$(dirname "$(readlink -f "$0")")/enan_protocols}"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -i) INPUT="$2";     shift 2 ;;
-        -P) PROTOCOL="$2";  shift 2 ;;
+        -P|-pr|--protocol) PROTOCOL="$2"; shift 2 ;;
         -c) CORES="$2";     shift 2 ;;
         -g) CPJ="$2";       shift 2 ;;
-        -p) PARTITION="$2"; shift 2 ;;
-        -t) TIME="$2";      shift 2 ;;
-        -T) TEMP="$2";      shift 2 ;;
+        -p|--partition) PARTITION="$2"; shift 2 ;;
+        -t|--time) TIME="$2"; shift 2 ;;
+        -T|--temp) TEMP="$2"; shift 2 ;;
         -a) AFTER="$2";     shift 2 ;;
         -n) NAME="$2";      shift 2 ;;
-        -E) ENV="$2";       shift 2 ;;
+        -E|-e|--env) ENV="$2"; shift 2 ;;
         -x) EXTRA="$2";     shift 2 ;;
-        -G) GXTB=true;      shift   ;;
+        -G|--gxtb) GXTB=true; shift   ;;
         -f) FORCE=true;     shift   ;;
         -s) SUBMIT=true;    shift   ;;
         -l) ls "$TEMPLATES"/*.json | xargs -n1 basename | sed 's/\.json$//'; exit 0 ;;
@@ -51,15 +52,15 @@ Usage: enan_rungen -i <ensemble.xyz> -P <protocol.json | template> [-c <cores>] 
                    [-p <partition>] [-t <time>] [-T <K>] [-a <jobid>] [-n <name>] [-E <env>] [-x "<args>"] [-G] [-f] [-s]
 
   -i  ensemble (multi-frame xyz, e.g. GOAT *.finalensemble.xyz)
-  -P  protocol file, or a template name from $TEMPLATES (list them with -l)
+  -P, --protocol  protocol file, or a template name from $TEMPLATES (list them with -l)
   -c  cores (default $CORES)              -g  cores per conformer job, e.g. -c 32 -g 8 runs 4 at once
-  -p  partition (default $PARTITION)      -t  wall time (default $TIME)
-  -T  temperature / K (default $TEMP); replaces __T__ in the protocol
+  -p, --partition  (default $PARTITION)   -t, --time  wall time (default $TIME)
+  -T, --temp  temperature / K (default $TEMP); replaces __T__ in the protocol
   -a  job id to wait for (afterok), e.g. the GOAT job making the ensemble
   -n  job name (default enan_<ensemble stem>); scancel -n <name> stops the restart chain
-  -E  conda env (name or path) with ensemble_analyzer (default $ENV)
+  -E, --env  conda env (name or path) with ensemble_analyzer (default $ENV)
   -x  extra ensemble_analyzer arguments, quoted, e.g. -x "--include-H"
-  -G  load the private g-xTB 2.0.1 module (for g-xTB steps via ORCA ProgExt)
+  -G, --gxtb  load the private g-xTB 2.0.1 module (for g-xTB steps via ORCA ProgExt)
   -f  overwrite an existing protocol.json here
   -s  submit after writing run_enan.sh
 

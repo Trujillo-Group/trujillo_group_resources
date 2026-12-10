@@ -29,15 +29,15 @@ Usage: enan_rungen -i <ensemble.xyz> -P <protocol.json | template> [-c <cores>] 
                    [-p <partition>] [-t <time>] [-T <K>] [-a <jobid>] [-n <name>] [-E <env>] [-x "<args>"] [-G] [-f] [-s]
 
   -i  ensemble (multi-frame xyz, e.g. GOAT *.finalensemble.xyz)
-  -P  protocol file, or a template name from enan_protocols/ (list them with -l)
+  -P, --protocol  protocol file, or a template name from enan_protocols/ (list them with -l)
   -c  cores (default 40)              -g  cores per conformer job, e.g. -c 32 -g 8 runs 4 at once
-  -p  partition (default multicore)      -t  wall time (default 4-0)
-  -T  temperature / K (default 298.15); replaces __T__ in the protocol
+  -p, --partition  (default multicore)   -t, --time  wall time (default 4-0)
+  -T, --temp  temperature / K (default 298.15); replaces __T__ in the protocol
   -a  job id to wait for (afterok), e.g. the GOAT job making the ensemble
   -n  job name (default enan_<ensemble stem>); scancel -n <name> stops the restart chain
-  -E  conda env (name or path) with ensemble_analyzer (default enan)
+  -E, --env  conda env (name or path) with ensemble_analyzer (default enan)
   -x  extra ensemble_analyzer arguments, quoted, e.g. -x "--include-H"
-  -G  load the private g-xTB 2.0.1 module (for g-xTB steps through ORCA ExtOpt)
+  -G, --gxtb  load the private g-xTB 2.0.1 module (for g-xTB steps through ORCA ExtOpt)
   -f  overwrite an existing protocol.json here
   -s  submit after writing run_enan.sh
   -l  list the protocol templates and exit
@@ -48,12 +48,12 @@ Usage: enan_rungen -i <ensemble.xyz> -P <protocol.json | template> [-c <cores>] 
 | Template | Steps | Use for |
 |---|---|---|
 | `minima_wb97x3c` | wB97X-3c SP → r2SCAN-3c opt + freq → wB97M-D4rev/def2-TZVP(-f) SP | **default** |
-| `minima_gxtb` | g-xTB SP → r2SCAN-3c opt + freq → wB97M-D4rev/def2-TZVP(-f) SP | large ensembles (cheaper first step) |
 | `minima_wb97m_opt` | r2SCAN-3c opt → wB97M-D4rev/def2-TZVP(-f) opt + freq | small ensembles, when r2SCAN-3c geometries are not good enough |
+| `ts_wb97m` | wB97M-D4rev/def2-TZVP(-f) SP (keeps 5 clusters) → OptTS + freq | transition-state ensembles |
 
-All templates are for minima of neutral singlets in the gas phase. For anything else, copy a template, edit it, and pass your copy to `-P`.
+All templates are for neutral singlets in the gas phase. For anything else, copy a template, edit it, and pass your copy to `-P`.
 
-**g-xTB:** `minima_gxtb` needs the path to `gxtb.py` (from [orca-external-tools](https://github.com/faccts/orca-external-tools)) filled in where it says `EDIT_path_to`, and must be run with `-G`. The g-xTB step is always gas phase.
+**TS:** copy `ts_wb97m` and fill in `loc_freq` (the 0-based atoms that move in the reaction, e.g. `[[7, 8, 6]]`) and `min_localization` (the % of the imaginary mode that must sit on those atoms; check it against the imaginary mode of your seed TS). Conformers whose imaginary mode is not on the reacting atoms are dropped.
 
 ## Writing your own protocol
 
@@ -102,10 +102,10 @@ $ enan_rungen -i goat.finalensemble.xyz -P minima_wb97x3c -s
 Runs the default template on 40 cores and submits it.
 
 ```bash
-$ enan_rungen -i crest_conformers.xyz -P my_gxtb_protocol.json -G -s
+$ enan_rungen -i ts_conformers.xyz -P my_ts_protocol.json -s
 ```
 
-Runs your filled-in copy of `minima_gxtb` with the g-xTB module loaded.
+Runs your filled-in copy of `ts_wb97m`.
 
 ```bash
 $ enan_rungen -i goat.finalensemble.xyz -P my_protocol.json -c 40 -g 10 -T 403.15 -a 1234567 -s
