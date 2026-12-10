@@ -384,32 +384,22 @@ def _add_pal_block(lines: str, cores: int, cpg: int, is_orca5: bool) -> str:
 
 
 def _update_existing_pal_block(lines: str, cores: int, cpg: int, is_orca5: bool) -> str:
-    pal_start_pattern = re.compile(r"\%pal\b", re.IGNORECASE)
-    pal_end_pattern = re.compile(r"^end\s*$", re.MULTILINE | re.IGNORECASE)
+    # Match the whole %pal block up to its own closing "end", whether it is written
+    # on one line (%pal nprocs 16 end) or across several. Non-greedy, so it never
+    # runs on to the "end" of a following block (e.g. %cpcm) and deletes it.
+    pal_block_pattern = re.compile(r"\%pal\b.*?\bend\b", re.IGNORECASE | re.DOTALL)
 
-    pal_start_match = pal_start_pattern.search(lines)
-    if not pal_start_match:
+    pal_match = pal_block_pattern.search(lines)
+    if not pal_match:
         return lines
 
-    pal_end_match = pal_end_pattern.search(lines, pal_start_match.end())
-
-    if is_orca5:
+    if is_orca5 or cpg == 1:
         new_pal = f"%pal\n\tnprocs {cores}\nend"
     else:
-        if cpg == 1:
-            new_pal = f"%pal\n\tnprocs {cores}\nend"
-        else:
-            new_pal = f"%pal\n\tnprocs {cores}\n\tnprocs_group {cpg}\nend"
+        new_pal = f"%pal\n\tnprocs {cores}\n\tnprocs_group {cpg}\nend"
 
-    if not pal_end_match:
-        line_start = lines.rfind("\n", 0, pal_start_match.start()) + 1
-        line_end = lines.find("\n", pal_start_match.end())
-        if line_end == -1:
-            line_end = len(lines)
-        lines = lines[:line_start] + new_pal + lines[line_end:]
-    else:
-        lines = lines[:pal_start_match.start()] + new_pal + lines[pal_end_match.end():]
-        print(custom_print("%pal block has been updated.", "info"))
+    lines = lines[:pal_match.start()] + new_pal + lines[pal_match.end():]
+    print(custom_print("%pal block has been updated.", "info"))
 
     return lines
 
@@ -493,7 +483,7 @@ def create_runscript(queue, cores, nodes, time, input_file, orca_module, nbo_mod
 #SBATCH -N {}                # (or --nodes=) Number of nodes
 #SBATCH -t {}
 #SBATCH --job-name {}""".format(
-            queue, cores, nodes, time, input_file.split(".")[0]
+            queue, cores, nodes, time, input_file.rsplit(".", 1)[0]
         )
     )
 
@@ -502,7 +492,7 @@ def create_runscript(queue, cores, nodes, time, input_file, orca_module, nbo_mod
 ###########################
 job=${SLURM_JOB_NAME}
 
-job=$(echo ${job%%.*})
+job=${job%.inp}
 ##########################
 
 # Load the modulefile in a clean environment
@@ -560,7 +550,9 @@ if [[ $HOSTNAME == *"csf3"* ]]; then
     echo "Calculation directory: $calcdir" >> $SLURM_SUBMIT_DIR/$job.out
     echo $SLURM_NODELIST >> $SLURM_SUBMIT_DIR/$job.out
 
-    $(which orca) $job.inp >> $SLURM_SUBMIT_DIR/$job.out
+# ORCA passes the quoted string to mpirun. Open MPI's default (bind each rank to a socket) stacks ranks
+# on the few cores a job gets on one socket; unpinned ranks spread over all allocated cores instead.
+    $(which orca) $job.inp "--bind-to none" >> $SLURM_SUBMIT_DIR/$job.out
 
     echo "Copying results from calcdir to tdir..."
     cp $calcdir/* $tdir/ 2>/dev/null || true
@@ -581,7 +573,7 @@ else
     echo "Working directory: $tdir" >> $SLURM_SUBMIT_DIR/$job.out
     echo $SLURM_NODELIST >> $SLURM_SUBMIT_DIR/$job.out
 
-    $(which orca) $job.inp >> $SLURM_SUBMIT_DIR/$job.out
+    $(which orca) $job.inp "--bind-to none" >> $SLURM_SUBMIT_DIR/$job.out
 fi
 
 echo "Copying results back to submit directory..."
@@ -601,7 +593,7 @@ cp $tdir/*.mp2nat $SLURM_SUBMIT_DIR 2>/dev/null || true
 cp $tdir/*.nat $SLURM_SUBMIT_DIR 2>/dev/null || true
 cp $tdir/*.scfp_fod $SLURM_SUBMIT_DIR 2>/dev/null || true
 cp $tdir/*.nbo $SLURM_SUBMIT_DIR 2>/dev/null || true
-cp $tdir/FILE.47 $SLURM_SUBMIT_DIR 2>/dev/null || true
+cp $tdir/FILE.* $SLURM_SUBMIT_DIR 2>/dev/null || true  # NBO: FILE.47 plus PLOT files FILE.31-46
 cp $tdir/*.json* $SLURM_SUBMIT_DIR 2>/dev/null || true
 cp $tdir/*json* $SLURM_SUBMIT_DIR 2>/dev/null || true
 cp $tdir/*.err $SLURM_SUBMIT_DIR 2>/dev/null || true
