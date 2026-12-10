@@ -4,10 +4,16 @@ This directory contains a collection of scripts that can be used to analyse and 
 
 ## Scripts
 
-- [`gaussian_data.py`](gaussian_data.py): Extracts data from Gaussian output files and prints it to the terminal.
-- [`gaussian_to_csv.py`](gaussian_to_csv.py): Extracts data from all Gaussian output files in the `cwd` and writes it to a `.csv` file.
-- [`mep_jmol`](mep_jmol): Generates a Jmol script for visualising a molecular electrostatic potential (MEP) surface. This script is used in the [MEP tutorial](../../tutorials/MEP/README.md).
-- [`myfunctions.py`](myfunctions.py): Contains a collection of functions used in the two gaussian scripts.
-- [`spyrmsd_filter.py`](spyrmsd_filter.py): Filters conformers based on symmetry corrected RMSD. This script is used in the [CREST tutorial](../../tutorials/CREST/README.md#symmetry-corrected-rmsd).
+### General
+
+- [`spyrmsd_filter.py`](general/spyrmsd_filter.py): Filters conformers based on symmetry corrected RMSD. This script is used in the [CREST tutorial](../../tutorials/CREST/README.md#symmetry-corrected-rmsd).
+
+- [`mep_jmol`](general/mep_jmol): Generates a Jmol script for visualising a molecular electrostatic potential (MEP) surface. This script is used in the [MEP tutorial](../../tutorials/MEP/README.md).
+
 - [QTAIM visualisation from multiwfn in a jupyter notebook](https://github.com/jak713/qtaim_vis)
 - [NBO visualisation from Orca6.0.1/NBO7 in a jupyter notebook](https://github.com/jak713/nbo_vis)
+
+### Gaussian
+- [`gaussian_data.py`](gaussian/gaussian_data.py): Extracts data from Gaussian output files and prints it to the terminal.
+- [`gaussian_to_csv.py`](gaussian/gaussian_to_csv.py): Extracts data from all Gaussian output files in the `cwd` and writes it to a `.csv` file.
+- [`inigo_functions.py`](gaussian/inigo_functions.py): Contains a collection of functions used in the two gaussian scripts.

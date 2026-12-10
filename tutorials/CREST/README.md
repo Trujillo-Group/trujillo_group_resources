@@ -154,7 +154,7 @@ crestparse.py ../crest_conformers.xyz -e
 ### Symmetry Corrected RMSD
 
 For further information on the symmetry corrected RMSD algorithm, please refer to the [spyrmsd](https://spyrmsd.readthedocs.io/en/develop/) documentation or their [publication](https://jcheminf.biomedcentral.com/articles/10.1186/s13321-020-00455-2).
-A script that can be used for filtering conformers based on symmetry corrected RMSD is available [here](../../scripts/analysis/spyrmsd_filter.py).
+A script that can be used for filtering conformers based on symmetry corrected RMSD is available [here](../../scripts/analysis/general/spyrmsd_filter.py).
 This script relies on the `spyrmsd`, `numpy`, `pandas`, `pymatgen` and an `openbabel` installation. Consider creating a virtual environment to install the required packages.
 The symmetry mode can be turned off by using the `--no_sym` flag. The script has been tested on the output of CREST and GOAT conformer generation methods. In addition to structure based filtering, the script can also be used to filter conformers based on the Boltzmann distribution of the conformers and for printing the ensemble properties. This allows for selecting those conformers which are most likely to be populated at a given temperature. The population threshold can be set manually using the `--population_threshold_conformers` flag. Hence, the following flags are available:
 ```
