@@ -4,12 +4,12 @@
 
 ## Setup (once)
 
-1. Install the group's fork of EnAn (needed for `-g`) into a conda env called `enan`:
+1. Install [EnAn](https://github.com/andre-cloud/ensemble_analyzer) into a conda env called `enan`:
 
    ```bash
    module load apps/binapps/conda/miniforge3/26.9.4-0
-   conda create -y -n enan python=3.11
-   conda run -n enan pip install git+https://github.com/JamesOBrien2/ensemble_analyzer.git
+   conda create -y -n enan python=3.12
+   conda run -n enan pip install ensemble-analyzer networkx
    ```
 
 2. Copy `enan_rungen` **and the `enan_protocols/` folder** to `~/bin` on CSF3, then run `chmod u+x ~/bin/enan_rungen`.
@@ -41,7 +41,7 @@ Run `enan_rungen` with no arguments for the full list.
 
 The templates are for neutral singlets in the gas phase. For anything else, copy one, edit it and pass the copy to `-P`. The [protocol guide](https://github.com/andre-cloud/ensemble_analyzer/blob/main/docs/source/user_guide/protocol.md) lists every key, e.g. `"solvent": {"solvent": "toluene", "smd": true}`, `charge` and `mult`, which are set per step. Atom indices start at 0.
 
-For `ts_wb97m`, fill in `loc_freq` (the reacting atoms) and `min_localization` (the % of the imaginary mode that must sit on them). Conformers whose imaginary mode lies elsewhere are dropped.
+For `ts_wb97m`, copy it and fill in `loc_freq` with the reacting atoms, e.g. `[[7, 8, 6]]`. EnAn then checks that each conformer's imaginary mode involves those atoms.
 
 ## Good to know
 

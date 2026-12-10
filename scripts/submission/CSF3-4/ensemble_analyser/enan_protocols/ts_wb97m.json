@@ -13,8 +13,7 @@
         "freq": true,
         "read_orbitals": "0",
         "loc_freq": "EDIT_LOC_FREQ e.g. [[7, 8, 6]]",
-        "min_localization": "EDIT_MIN_LOCALIZATION e.g. 8",
         "add_input": "! TightSCF DEFGRID3\n%geom\n  calc_hess true\n  recalc_hess 50\n  maxiter 140\nend\n%freq\n  temp __T__\nend",
-        "comment": "OptTS + Freq of the survivors; loc_freq = 0-based reacting atoms, min_localization = % of the imaginary mode on them"
+        "comment": "OptTS + Freq of the survivors; loc_freq = 0-based reacting atoms, used to check that each imaginary mode involves them"
     }
 }

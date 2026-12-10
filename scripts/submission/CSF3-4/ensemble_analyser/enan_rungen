@@ -94,7 +94,7 @@ if [[ ! -x "$ENV_DIR/bin/ensemble_analyzer" ]]; then
     exit 1
 fi
 if [[ -n "$CPJ" ]] && ! grep -q cpu_per_job "$("$ENV_DIR/bin/python" -c 'import ensemble_analyzer.protocol.protocol as p; print(p.__file__)')"; then
-    echo "Error: the ensemble_analyzer in $ENV_DIR has no cpu_per_job support for -g (install the JamesOBrien2 fork)"
+    echo "Error: the ensemble_analyzer in $ENV_DIR has no cpu_per_job support for -g (update it: pip install -U ensemble-analyzer)"
     exit 1
 fi
 
