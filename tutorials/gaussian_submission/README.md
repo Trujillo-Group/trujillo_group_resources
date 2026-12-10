@@ -77,7 +77,7 @@ In order to modify the input file you have to:
 
 1. **Open the input file with your text editor of choice:**
 
-`vi h2o.gjf` (if you are not familiar with `vi`, you can use any other text editor like [Sublime](https://www.sublimetext.com/3), [Atom](https://atom.en.softonic.com/) or [VScode](https://code.visualstudio.com/), or check our `vi` tutorial [here](../vi_tutorial/README.md) ).
+`vi h2o.gjf` (if you are not familiar with `vi`, you can use any other text editor like [Sublime](https://www.sublimetext.com/3), [Atom](https://atom.en.softonic.com/) or [VScode](https://code.visualstudio.com/), or check our `vi` tutorial [here](../getting_started/basic_vi.md) ).
 
     If you saved the molecule with the default GaussView options, you should see something like:
     ```
@@ -115,8 +115,6 @@ In order to modify the input file you have to:
 
    If you are working in **CSF3**: 168 is the maximum number of cores that can be used for a calculation.
 
-   If you are working in **CSF4**: 40 is the maximum number of cores that can be used for a calculation.
-
 3. **Save and exit the new input file**
 4. **Copy the .gjf input file to .com**
 
@@ -128,7 +126,7 @@ Once the input file is created and the keywords modified, the next step would be
 
 1. Transfer the file to the computational center. If you are using a visual FTP server, like MobaXterm in windows, you can drag and drop the file to the desired folder. If you are using the terminal, **as you should**, the dedicated command for copying files _via_ ssh is **scp**:
 
-   - CSF3 / CSF4 : `rsync -avz h2o.com username@csf3.itservices.manchester.ac.uk:/path/to/your/folder`
+   - CSF3: `rsync -avz h2o.com username@csf3.itservices.manchester.ac.uk:/path/to/your/folder`
 
 2. Once connected to the computational center
 
@@ -136,17 +134,13 @@ Once the input file is created and the keywords modified, the next step would be
 
    You have to run the dedicated submission script that can be found in the [submission scripts folder](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission).
 
-   - Submission in **CSF3** using `sub_csf3_`:
+   - Submission in **CSF3** using `gaussian_rungen`:
 
-     `sub_csf3 -i h2o.com -c 4`
+     `gaussian_rungen -i h2o.com -c 4 -s`
 
-   - Submission in **CSF4** using `sub_csf4`:
+     This command will generate a **run.sh** file with all the required information for the run and will submit it to the queue.
 
-     `sub_csf4 -i h2o.com -c 4`
-
-     These command will generate a **run.sh** file with all the required information for the run and will submit it to the queue.
-
-     Since the system is small 4 cores is enough but for bigger systems more nodes will be required. For more information about the submission script refer to the scripts folder or run `sub_csf3 -h`.
+     Since the system is small 4 cores is enough but for bigger systems more nodes will be required. For more information about the submission script refer to the scripts folder or run `gaussian_rungen -h`.
 
 3. You can check the state of the queue:
 

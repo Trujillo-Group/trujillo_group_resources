@@ -60,7 +60,7 @@ Different RMSD algorithms exist which have been implemented in various python pa
 
 1. Install [RMSD](https://github.com/iribirii/rmsd) (Iribirii's version)
 1. Install [crestparse.py](https://github.com/juhesiit/crestparse)
-1. Download the [rmsd.ipynb Jupyter Notebook](tbd)
+1. Get the `rmsd.ipynb` Jupyter Notebook (not in this repository; the [symmetry corrected RMSD](#symmetry-corrected-rmsd) filter below is the recommended route)
 1. Copy the following to your bin folder:
    - rmsd/calculate_rmsd.py
    - crestparse.py

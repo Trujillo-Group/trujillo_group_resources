@@ -6,7 +6,6 @@ To use ssh, you need to have an ssh client installed on your machine. On Linux a
 ## How to connect to a remote machine via ssh?
 To connect to a remote machine via ssh, you need to know the IP address of the machine and your username and password. The IP address is usually provided by the administrator of the machine. The username and password are the same as the ones you use to log into the machine.   
 **CSF3**: 10.99.203.52
-**CSF4**: 10.99.203.214 or 10.99.203.215, both work
 Hence, to connect to CSF3, you would type the following into your terminal:
 ```bash
 ssh <username>@10.99.203.52
@@ -23,11 +22,8 @@ This will create a file called `config` in your `.ssh` directory. You can then o
 Host csf3
     HostName 10.99.203.52
     User <username>
-Host csf4
-    HostName 10.99.203.215
-    User <username>
 ```
-You can then save the file and close it. You can now connect to the machines by typing `ssh csf3` or `ssh csf4` into your terminal.
+You can then save the file and close it. You can now connect to the machines by typing `ssh csf3` into your terminal.
 
 ## ssh multiplexing
 If you are using ssh a lot a lot and are especially annoyed by the two-factor authentication step, you can use ssh multiplexing to speed up the process. This will allow you to connect to a machine without having to enter your password and two-factor authentication code for the time that the connection is open.
@@ -43,9 +39,9 @@ Host 10.99.203.5*
     ControlMaster auto
     ControlPersist 8h
 ```
-You can then save the file and close it. You can now connect to the machines by typing `ssh csf3` or `ssh csf4` into your terminal. The first time you connect to a machine, you will still have to enter your password and two-factor authentication code. However, if you then open a new ssh connection to the same machine, you will not have to enter your password and two-factor authentication code again. This will be the case for 8 hours, after which you will have to enter your password and two-factor authentication code again.
+You can then save the file and close it. You can now connect to the machines by typing `ssh csf3` into your terminal. The first time you connect to a machine, you will still have to enter your password and two-factor authentication code. However, if you then open a new ssh connection to the same machine, you will not have to enter your password and two-factor authentication code again. This will be the case for 8 hours, after which you will have to enter your password and two-factor authentication code again.
 ## ssh keys
-If you are using ssh a lot, it can be useful to set up ssh keys. Depending on how the two-factor authentication is set up on the machine you are connecting to, this can allow you to connect to a machine without having to enter your password and two-factor authentication code. On CSF3 and CSF4, this is not possible, but ssh keys are still useful as they allow you to connect to a machine without having to enter your password.   
+If you are using ssh a lot, it can be useful to set up ssh keys. Depending on how the two-factor authentication is set up on the machine you are connecting to, this can allow you to connect to a machine without having to enter your password and two-factor authentication code. On CSF3, this is not possible, but ssh keys are still useful as they allow you to connect to a machine without having to enter your password.   
 To set up ssh keys, open a terminal and type:
 ```bash
 ssh-keygen -t ed25519

@@ -9,7 +9,7 @@ This tutorial has been written for NBO version 7.0.8. For any further details se
 
 **0. Gaining Access**
 
-For CSF, you must [request access](https://ri.itservices.manchester.ac.uk/csf4/software/applications/nbo/) to NBO 7.0.8.
+For CSF, you must [request access](https://ri.itservices.manchester.ac.uk/csf3/software/applications/nbo/) to NBO 7.0.8.
 
 **1. File generation**
 

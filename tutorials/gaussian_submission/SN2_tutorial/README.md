@@ -4,8 +4,8 @@
 
 1. Theory Introduction
 2. Getting Started
-   - [Windows set up](../../tutorials/getting_started/windows_users.md)
-   - [SSH set up](../../tutorials/getting_started/ssh_setup.md)
+   - [Windows set up](../../getting_started/windows_users.md)
+   - [SSH set up](../../getting_started/ssh_setup.md)
    - [Submission Script](../../../scripts/submission/CSF3)
 3. Calculations for SN2
    - GaussView
@@ -18,29 +18,20 @@
 
 ##### **Windows Users**
 
-- Install WSL as detailed in [Windows set up](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/resources/windows_users.md)
+- Install WSL as detailed in [Windows set up](https://github.com/Trujillo-Group/trujillo_group_resources/blob/main/tutorials/getting_started/windows_users.md)
 
 ##### **All Users**
 
-- Set up your SSH as detailed in [SSH set up](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/resources/ssh_setup.md)
+- Set up your SSH as detailed in [SSH set up](https://github.com/Trujillo-Group/trujillo_group_resources/blob/main/tutorials/getting_started/ssh_setup.md)
 
 ##### **CSF3 Users**
 
-- Download the [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3): `sub_csf3` and place this in your CSF bin folder
+- Download the [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3): `gaussian/gaussian_rungen` and place this in your CSF bin folder
 
 - Make the script executable with
 
 ```bash
-chmod +x sub_csf3
-```
-
-##### **CSF4 Users**
-
-- Download [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3): `sub_csf4` and place this in your CSF bin folder
-- Make the script executable with
-
-```bash
-chmod +x sub_csf4
+chmod +x gaussian_rungen
 ```
 
 # Calculations
@@ -140,7 +131,7 @@ To account for solvation effects on the structure without having to include the 
 
 1. **Open the input file with your text editor of choice:**
 
-`vi OH_anion.gjf` (if you are not familiar with `vi`, you can use any other text editor like [Sublime](https://www.sublimetext.com/3), [Atom](https://atom.en.softonic.com/) or [VScode](https://code.visualstudio.com/), or check our `vi` tutorial [here](../vi_tutorial/README.md) ).
+`vi OH_anion.gjf` (if you are not familiar with `vi`, you can use any other text editor like [Sublime](https://www.sublimetext.com/3), [Atom](https://atom.en.softonic.com/) or [VScode](https://code.visualstudio.com/), or check our `vi` tutorial [here](../../getting_started/basic_vi.md) ).
 
 If you saved the molecule with the default GaussView options, you should see something like:
 
@@ -197,17 +188,10 @@ The reason to use two different file extensions for the same input is that we do
 You have to run the dedicated submission script that can be found in the [submission scripts folder](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission).
 
 Submission in **CSF3**:
-`sub_csf3 -i OH_anion.com -c 4`
-In case the queue system is busy, you can submit the job to the short queue:
-`sub_csf4 -i OH_anion.com -c 4 -s`
-The short queue is limited to 1 hour of wall time and a maximum of 24 cores per job.
+`gaussian_rungen -i OH_anion.com -c 4 -s`
 <br></br>
-
-Submission in **CSF4**:
-`sub_csf4 -i OH_anion.com -c 4`
-<br></br>
-These scripts will generate a `run.sh` file that will be submitted to the queue. The script will be submitted to the queue with 4 cores.
-Since the system is small 4 cores are enough but for bigger systems more cores may be requested to speed up the calculation. For more information about the submission script refer to the scripts folder or run `sub_g16_csf3_python -h`.
+This script will generate a `run.sh` file that will be submitted to the queue. The script will be submitted to the queue with 4 cores.
+Since the system is small 4 cores are enough but for bigger systems more cores may be requested to speed up the calculation. For more information about the submission script refer to the scripts folder or run `gaussian_rungen -h`.
 
 1. You can check the state of the queue:
 

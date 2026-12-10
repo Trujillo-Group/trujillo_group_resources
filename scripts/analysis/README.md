@@ -14,6 +14,7 @@ This directory contains a collection of scripts that can be used to analyse and 
 - [NBO visualisation from Orca6.0.1/NBO7 in a jupyter notebook](https://github.com/jak713/nbo_vis)
 
 ### Gaussian
+
 - [`gaussian_data.py`](gaussian/gaussian_data.py): Extracts data from Gaussian output files and prints it to the terminal.
 - [`gaussian_to_csv.py`](gaussian/gaussian_to_csv.py): Extracts data from all Gaussian output files in the `cwd` and writes it to a `.csv` file.
 - [`inigo_functions.py`](gaussian/inigo_functions.py): Contains a collection of functions used in the two gaussian scripts.

@@ -394,8 +394,6 @@ Else:
 
 3. Ensure you have access to the program(s) you are trying to use. A typical of this is NBO 7.0.8
 
-4. Ensure you are using the correct facility for the permissions you have. (A common issue is using CSF4 when you only have permissions on CSF3)
-
 # L9999
 
 ## Link9999

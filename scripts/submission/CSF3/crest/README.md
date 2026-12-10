@@ -11,7 +11,7 @@ module load apps/binapps/conda/miniforge3/26.9.4-0
 conda create -y -n crest_env -c conda-forge --override-channels crest xtb "libopenblas=*=*openmp*"
 ```
 
-This takes about a minute and installs CREST 3.0.2 and xtb 6.8.0 (December 2026). The env lands in `~/.conda/envs/crest_env`, which is where `sub_crest` looks for it.
+This takes about a minute and installs CREST 3.0.2 and xtb 6.8.0. The env lands in `~/.conda/envs/crest_env`, which is where `sub_crest` looks for it.
 
 - `libopenblas=*=*openmp*` matters: the default pthreads build of OpenBLAS prints thousands of `Detect OpenMP Loop and this application may hang` warnings under CREST and can hang the job.
 - The conda module is only needed to create or update the env. The job script puts `crest_env/bin` on `PATH` directly, so it loads no conda module.

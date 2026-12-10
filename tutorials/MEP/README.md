@@ -27,7 +27,6 @@ A **checkpoint** flag must be included in the calculation by adding the followin
 2. If you are working in the computational centre, you can find the corresponding submission script in the `scripts/submission/mep` folder and do all the following steps automatically.
 
 - `sub_csf3_mep` for `csf3`
-- `sub_csf4_mep` for `csf4`
 
 These scripts will do the following:
 
