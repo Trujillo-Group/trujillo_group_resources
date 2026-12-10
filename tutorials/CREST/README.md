@@ -1,96 +1,25 @@
-## Installing Crest
+## Installing Crest on CSF3
 
-1. Install the latest release version from this [link](https://github.com/crest-lab/crest/releases)
-1. unzip crest.zip
-1. place the crest file in your ~/bin on CSF
-1. chmod u+x crest
-
-# CSF3-4
-
-## Setting up Conda Environment
-
-> Only need to do once & on either CSF **not** both
-
-### CSF3 (SGE)
+CSF3 has no CREST module. Install CREST and xtb once into a conda environment called `crest_env`, following the setup section of the [sub_crest README](../../scripts/submission/CSF3-4/crest/README.md):
 
 ```
-qrsh -l short
-module load apps/binapps/anaconda3/2022.10
-conda create -n crest_env python==3.9.13
-conda config -n crest_env --add channels conda-forge
+module load apps/binapps/conda/miniforge3/26.9.4-0
+conda create -y -n crest_env -c conda-forge --override-channels crest xtb "libopenblas=*=*openmp*"
 ```
 
-### CSF3 (Slurm)
-
-```
-srun --pty bash
-module load apps/binapps/anaconda3/2022.10
-conda create -n crest_env python==3.9.13
-conda config -n crest_env --add channels conda-forge
-```
-
-### CSF4
-
-```
-srun --pty bash
-module load anaconda3/2022.10
-conda create -n crest_env python==3.9.13
-conda config -n crest_env --add channels conda-forge
-```
+The `anaconda3/2022.10` module used by older versions of this tutorial no longer exists on CSF3.
 
 ## Accessing Crest
 
-### CSF3 (SGE)
+Batch jobs need no setup beyond the env: `sub_crest` puts `crest_env/bin` on `PATH` itself (Option 2 below).
 
-1. Decide on No. of cores
-   Single core:
-
-```
-srun --pty bash
-```
-
-Multiple cores:
+For an interactive session, start one on a compute node (the `interactive` partition allows up to 1 day) and put the env on your `PATH`:
 
 ```
-srun -p multicore -n [No. of Cores] --pty bash
+srun -p interactive -n [No. of Cores] -t 2:00:00 --pty bash
+export PATH=~/.conda/envs/crest_env/bin:$PATH
+export OMP_NUM_THREADS=[No. of Cores]
 ```
-
-2. Load Conda environment
-
-```
-module load apps/binapps/anaconda3/2022.10
-source activate crest_env
-```
-
-### CSF3 (Slurm)
-
-```
-srun --pty bash
-```
-
-### CSF4
-
-1. Decide on No. of cores
-   Single core:
-
-```
-srun --pty bash
-```
-
-Multiple cores:
-
-```
-srun -p multicore -n [No. of Cores] --pty bash
-```
-
-2. Load Conda environment
-
-```
-module load anaconda3/2022.10
-source activate crest_env
-```
-
-##### Done!
 
 ## Using Crest
 
