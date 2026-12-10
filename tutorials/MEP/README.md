@@ -1,3 +1,6 @@
+> [!WARNING]
+> This tutorial is outdated: the `sub_csf3_mep` submission scripts it uses no longer exist. It will be updated soon.
+
 # Installation
 
 ## [Multiwfn](http://sobereva.com/multiwfn/)
