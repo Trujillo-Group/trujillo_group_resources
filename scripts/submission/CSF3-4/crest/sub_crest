@@ -1,66 +1,78 @@
-#!/bin/python3
+#!/usr/bin/python3
+# Create a SLURM runscript for a CREST (GFN2) conformer search on CSF3
+
 import os
+import re
 import sys
 import argparse
 
-# create parser for parsing input file name
-parser = argparse.ArgumentParser(description='Create Gaussian slurm runscript')
-parser.add_argument("-i", "--input", help="Input file name", required=True, type=str)
-parser.add_argument("-n", "--nodes", help="Number of nodes. multicore=1, multinode>1, serial=0; default=1", default=1, type=int)
-parser.add_argument("-c", "--cores", help="Number of cores. Between 2-40; default=4", type=int, default=4)
-parser.add_argument("-ch", "--charge", help="Charge of the molecule", type=int, default=0)
-parser.add_argument("-s", "--solvent", help="Solvent for ALPB. Default=Acetonitrile", type=str, default="Acetonitrile")
-parser.add_argument("-e", "--ewin", help="Energy Window in kcal/mol. Default=3", type=int, default=3)
+MAX_CORES = {"serial": 1, "multicore_small": 40, "multicore": 168}
+
+parser = argparse.ArgumentParser(description="Create CREST slurm runscript (CSF3)")
+parser.add_argument("-i", "--input", required=True, help="Input geometry (.xyz)")
+parser.add_argument("-c", "--cores", type=int, default=4, help="Number of cores; default=4")
+parser.add_argument("-p", "--partition", choices=tuple(MAX_CORES),
+                    help="Partition; default=serial for 1 core, multicore otherwise")
+parser.add_argument("-t", "--time", default="2-0", help="Wall time, SLURM format (e.g. 2-0, 12:00:00); default=2-0")
+parser.add_argument("-ch", "--charge", type=int, default=0, help="Charge of the molecule; default=0")
+parser.add_argument("-u", "--uhf", type=int, default=0, help="Number of unpaired electrons; default=0")
+parser.add_argument("-solv", "--solvent", default="acetonitrile",
+                    help="ALPB solvent; 'none' for gas phase; default=acetonitrile")
+parser.add_argument("-e", "--ewin", type=float, default=3, help="Energy window in kcal/mol; default=3")
+parser.add_argument("-E", "--env", default="crest_env",
+                    help="Conda env (name in ~/.conda/envs or path) with crest and xtb; default=crest_env")
+parser.add_argument("-s", "--submit", action="store_true", help="Submit job after creating runscript")
 args = parser.parse_args()
 
-input = args.input
-nodes = args.nodes
-cores = args.cores
-charge = args.charge
-solvent = args.solvent
-window = args.ewin
-
-# check if number of nodes is valid
-if nodes > 1:
-    queue = "multinode"
-else:
-    queue = "multicore"
-
-if cores > 40 and nodes < 2:
-    print("Number of cores must be between 2 and 40")
-    sys.exit()
-elif nodes == 0 or cores == 1:
-    queue = "serial"
-
-
-# create slurm runscript
-def create_runscript(queue, cores, input, charge, solvent, window):
-    script = f"""#!/bin/bash --login
-#SBATCH -p {queue}       # (or --partition=) Parallel job using cores on a single node
-#SBATCH --ntasks {cores}                # (or --ntasks=) Number of cores (2--40)
-#SBATCH --job-name {input}  # Short name for the job
-
-# Load anaconda module for the CPU type our job is running on
-module load anaconda3/2022.10
-
-## Activate the conda environment
-source activate crest_env
-
-## Say how many threads
-export OMP_NUM_THREADS=$SLURM_NTASKS
-
-## Run the job
-crest {input} --gfn2 --chrg {charge} --alpb {solvent} --T {cores} --ewin {window} > crest.out
-source deactivate"""
-    return script
-
-# check if input file exists
 if not os.path.isfile(args.input):
-    print("Input file does not exist")
-    sys.exit()
-# if input file exists, create slurm runscript and adjust number of cores
-else:
-    # check if number of cores in input file matches number of cores specified
-    with open("run.sh", "w") as f:
-        f.write(create_runscript(queue, cores, input, charge, solvent, window))
-    os.system(f"sbatch run.sh {args.input}")
+    sys.exit(f"Input file '{args.input}' does not exist")
+
+if not re.fullmatch(r"\d+(-\d+(:\d+){0,2}|(:\d+){0,2})", args.time):
+    sys.exit(f"Invalid time '{args.time}'. Use SLURM format, e.g. 2-0, 1-12:00:00, 30:00")
+
+partition = args.partition or ("serial" if args.cores == 1 else "multicore")
+if args.cores < 1 or args.cores > MAX_CORES[partition]:
+    sys.exit(f"{args.cores} cores not allowed on {partition} (max {MAX_CORES[partition]})")
+if partition != "serial" and args.cores == 1:
+    sys.exit("Use -p serial for 1-core jobs")
+
+# CSF3 has no CREST module and the anaconda3 modules were withdrawn, so the env's bin goes straight on PATH
+env_dir = args.env if "/" in args.env else os.path.expanduser(f"~/.conda/envs/{args.env}")
+if not os.access(os.path.join(env_dir, "bin", "crest"), os.X_OK):
+    sys.exit(f"No crest executable in {env_dir}/bin (set the conda env with -E)")
+
+input_file = os.path.basename(args.input)
+job_name = os.path.splitext(input_file)[0]
+solvent = "" if args.solvent.lower() == "none" else f" --alpb {args.solvent}"
+
+script = f"""#!/bin/bash --login
+#SBATCH -p {partition}
+#SBATCH --ntasks {args.cores}
+#SBATCH --job-name {job_name}
+#SBATCH -t {args.time}
+
+module purge
+export PATH={env_dir}/bin:$PATH
+
+export OMP_NUM_THREADS=$SLURM_NTASKS
+export OMP_MAX_ACTIVE_LEVELS=1
+export OMP_STACKSIZE=4G
+ulimit -s unlimited
+
+mkdir -p /scratch/$USER
+tdir=$(mktemp -d /scratch/$USER/crestjob_$SLURM_JOB_ID-XXXX)
+cp $SLURM_SUBMIT_DIR/{input_file} $tdir/
+cd $tdir
+
+crest {input_file} --gfn2 --chrg {args.charge} --uhf {args.uhf}{solvent} --T $SLURM_NTASKS --ewin {args.ewin:g} > $SLURM_SUBMIT_DIR/crest.out
+
+cp -r $tdir/* $SLURM_SUBMIT_DIR/
+rm -rf $tdir
+"""
+
+with open("run.sh", "w") as f:
+    f.write(script)
+print(f"Created run.sh (crest from {env_dir}, {partition}, {args.cores} cores, {args.time})")
+
+if args.submit:
+    os.system("sbatch run.sh")

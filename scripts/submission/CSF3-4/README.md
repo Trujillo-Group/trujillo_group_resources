@@ -12,11 +12,11 @@ The scripts are written in python or bash and can be run on CSF3 directly or fro
 
 **ensemble_analyser/enan_rungen** - ensemble_analyzer (conformer ensemble refinement with ORCA)
 
-**crest/sub_crest** - CREST (`-s` sets the solvent and the job is always submitted)
+**crest/sub_crest** - CREST GFN2 conformer search (`-ch` charge, `-u` unpaired electrons, `-solv` ALPB solvent or `none`, `-e` energy window, `-E` conda env with crest, default `crest_env`)
 
 **xtb/sub_xtb** - xTB 6.6.0 GFN2 geometry optimisation (`-ch` charge, `-u` unpaired electrons, `-solv` ALPB solvent or `none`)
 
-The `rungen` scripts and `sub_xtb` take `-c` cores, `-t` wall time in SLURM format (e.g. `2-0`) and `-s` to submit; without `-s` they only write `run.sh`.
+All scripts take `-c` cores, `-t` wall time in SLURM format (e.g. `2-0`) and `-s` to submit; without `-s` they only write `run.sh`.
 
 
 ## Example
