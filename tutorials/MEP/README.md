@@ -18,7 +18,7 @@
 > [!IMPORTANT]  
 > Due to the nature of the scripts and volume of files you will be producing, keep the `{filename}` consistent, as specified in instructions below.
 
-1. System optimisation (or single point if already optimised) with **Gaussian** (submission scripts available for **ICHEC** and **CSF3-4** in `scripts` folder.).
+1. System optimisation (or single point if already optimised) with **Gaussian** (submission scripts available for **ICHEC** and **CSF3** in `scripts` folder.).
 A **checkpoint** flag must be included in the calculation by adding the following:
    - `%chk={filename}.chk` at the beginning of the `.com` file
    - `output=wfx` in the keyword line of the `.com` file

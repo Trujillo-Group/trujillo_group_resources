@@ -10,7 +10,7 @@ Quantum Theory of Atoms in Molecules was primarily developed by Richard Bader in
 
 **1. WFN/WFX generation**
 
-Run single point calculation on previously optimised system with Gaussian (submission scripts available for ICHEC and CSF3-4 found in ```trujillo_group_resources/scripts``` directory). Ensure that you include keyword **"output=wfx"** or **"output=wfn"**, as well as **filename.wfx** or **filename.wfn** as shown below.
+Run single point calculation on previously optimised system with Gaussian (submission scripts available for ICHEC and CSF3 found in ```trujillo_group_resources/scripts``` directory). Ensure that you include keyword **"output=wfx"** or **"output=wfn"**, as well as **filename.wfx** or **filename.wfn** as shown below.
 
 It is important to note that the wfn extension is used for calculations which do not require the inclusion of pseudopotentials. Example for both cases has been included. 
 

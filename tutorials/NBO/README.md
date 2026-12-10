@@ -13,7 +13,7 @@ For CSF, you must [request access](https://ri.itservices.manchester.ac.uk/csf4/s
 
 **1. File generation**
 
-Run single point calculation on previously optimised system with Gaussian (submission scripts available for ICHEC and CSF3-4 (No need for first 2 lines) found in ```trujillo_group_resources/scripts``` directory). Ensure that you include keyword **"pop=nbo7"**, as shown below.
+Run single point calculation on previously optimised system with Gaussian (submission scripts available for ICHEC and CSF3 (No need for first 2 lines) found in ```trujillo_group_resources/scripts``` directory). Ensure that you include keyword **"pop=nbo7"**, as shown below.
 
 ```{shell}
 %nprocshared=40

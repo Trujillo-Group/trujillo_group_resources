@@ -1,6 +1,6 @@
 ## Installing Crest on CSF3
 
-CSF3 has no CREST module. Install CREST and xtb once into a conda environment called `crest_env`, following the setup section of the [sub_crest README](../../scripts/submission/CSF3-4/crest/README.md):
+CSF3 has no CREST module. Install CREST and xtb once into a conda environment called `crest_env`, following the setup section of the [sub_crest README](../../scripts/submission/CSF3/crest/README.md):
 
 ```
 module load apps/binapps/conda/miniforge3/26.9.4-0
@@ -42,10 +42,10 @@ Commands available via the [Crest documentation](https://crest-lab.github.io/cre
 
 ### Option 2: Batch Submission
 
-1. Download [sub_crest](../../scripts/submission/CSF3-4/crest/sub_crest) and put it in your CSF bin
+1. Download [sub_crest](../../scripts/submission/CSF3/crest/sub_crest) and put it in your CSF bin
 1. `sub_crest -i input.xyz [-c cores] [-t time] [-ch charge] [-u unpaired electrons] [-solv solvent] [-e energy window (kcal/mol)] [-E conda env] [-s]`
 
-`-s` submits the job; without it only `run.sh` is written. CREST is taken from the `bin` of the conda env given with `-E` (default `~/.conda/envs/crest_env`). Set up `crest_env` as described in the [sub_crest README](../../scripts/submission/CSF3-4/crest/README.md).
+`-s` submits the job; without it only `run.sh` is written. CREST is taken from the `bin` of the conda env given with `-E` (default `~/.conda/envs/crest_env`). Set up `crest_env` as described in the [sub_crest README](../../scripts/submission/CSF3/crest/README.md).
 
 Allows the user to run crest without requiring an interactive session.
 

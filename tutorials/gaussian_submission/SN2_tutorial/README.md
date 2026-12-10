@@ -6,7 +6,7 @@
 2. Getting Started
    - [Windows set up](../../tutorials/getting_started/windows_users.md)
    - [SSH set up](../../tutorials/getting_started/ssh_setup.md)
-   - [Submission Script](../../scripts/submission/CSF3-4)
+   - [Submission Script](../../../scripts/submission/CSF3)
 3. Calculations for SN2
    - GaussView
    - Submitting on CSF
@@ -26,7 +26,7 @@
 
 ##### **CSF3 Users**
 
-- Download the [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3-4): `sub_csf3` and place this in your CSF bin folder
+- Download the [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3): `sub_csf3` and place this in your CSF bin folder
 
 - Make the script executable with
 
@@ -36,7 +36,7 @@ chmod +x sub_csf3
 
 ##### **CSF4 Users**
 
-- Download [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3-4): `sub_csf4` and place this in your CSF bin folder
+- Download [submission script](https://github.com/Trujillo-Group/trujillo_group_resources/tree/main/scripts/submission/CSF3): `sub_csf4` and place this in your CSF bin folder
 - Make the script executable with
 
 ```bash
