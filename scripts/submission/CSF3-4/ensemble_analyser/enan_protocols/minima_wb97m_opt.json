@@ -1,0 +1,17 @@
+{
+    "0": {
+        "functional": "r2SCAN-3c",
+        "opt": true,
+        "skip_opt_fail": true,
+        "comment": "r2SCAN-3c pre-optimisation, prunes the bulk of the ensemble"
+    },
+    "1": {
+        "functional": "wB97M-D4rev",
+        "basis": "def2-TZVP(-f)",
+        "opt": true,
+        "freq": true,
+        "skip_opt_fail": true,
+        "add_input": "! TightSCF DEFGRID3\n%freq temp __T__ end",
+        "comment": "wB97M-D4rev/def2-TZVP(-f) geometries, frequencies and final energies"
+    }
+}

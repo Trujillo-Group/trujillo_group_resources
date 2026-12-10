@@ -1,0 +1,20 @@
+{
+    "0": {
+        "functional": "wB97X-3c",
+        "comment": "wB97X-3c single-point prescreen of the raw ensemble"
+    },
+    "1": {
+        "functional": "r2SCAN-3c",
+        "opt": true,
+        "freq": true,
+        "skip_opt_fail": true,
+        "add_input": "%freq temp __T__ end",
+        "comment": "r2SCAN-3c geometries and thermal corrections"
+    },
+    "2": {
+        "functional": "wB97M-D4rev",
+        "basis": "def2-TZVP(-f)",
+        "add_input": "! TightSCF DEFGRID3",
+        "comment": "wB97M-D4rev/def2-TZVP(-f) final single points"
+    }
+}

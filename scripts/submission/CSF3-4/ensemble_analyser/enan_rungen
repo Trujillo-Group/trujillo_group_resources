@@ -1,0 +1,216 @@
+#!/bin/bash
+
+# enan_rungen: generate (and optionally submit)
+# a SLURM job script that refines a conformer ensemble
+# (e.g. a GOAT finalensemble) with ensemble_analyzer (EnAn)
+# -g N runs cores/N conformers at once with N cores each
+
+# --- Default values ---
+CORES=40
+CPJ=""              # cores per job; empty = one conformer at a time on all cores
+PARTITION="multicore"
+TIME="4-0"
+TEMP="298.15"
+SUBMIT=false
+FORCE=false
+INPUT=""
+PROTOCOL=""
+AFTER=""
+NAME=""
+ENV="enan"
+EXTRA=""
+GXTB=false
+TEMPLATES="${ENAN_PROTOCOLS:-$(dirname "$(readlink -f "$0")")/enan_protocols}"
+
+# --- Parse arguments ---
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -i) INPUT="$2";     shift 2 ;;
+        -P) PROTOCOL="$2";  shift 2 ;;
+        -c) CORES="$2";     shift 2 ;;
+        -g) CPJ="$2";       shift 2 ;;
+        -p) PARTITION="$2"; shift 2 ;;
+        -t) TIME="$2";      shift 2 ;;
+        -T) TEMP="$2";      shift 2 ;;
+        -a) AFTER="$2";     shift 2 ;;
+        -n) NAME="$2";      shift 2 ;;
+        -E) ENV="$2";       shift 2 ;;
+        -x) EXTRA="$2";     shift 2 ;;
+        -G) GXTB=true;      shift   ;;
+        -f) FORCE=true;     shift   ;;
+        -s) SUBMIT=true;    shift   ;;
+        -l) ls "$TEMPLATES"/*.json | xargs -n1 basename | sed 's/\.json$//'; exit 0 ;;
+        *)  echo "Unknown option: $1"; exit 1 ;;
+    esac
+done
+
+# --- Validate required arguments ---
+if [[ -z "$INPUT" || -z "$PROTOCOL" ]]; then
+    cat << USAGE
+Usage: enan_rungen -i <ensemble.xyz> -P <protocol.json | template> [-c <cores>] [-g <cores per job>]
+                   [-p <partition>] [-t <time>] [-T <K>] [-a <jobid>] [-n <name>] [-E <env>] [-x "<args>"] [-G] [-f] [-s]
+
+  -i  ensemble (multi-frame xyz, e.g. GOAT *.finalensemble.xyz)
+  -P  protocol file, or a template name from $TEMPLATES (list them with -l)
+  -c  cores (default $CORES)              -g  cores per conformer job, e.g. -c 32 -g 8 runs 4 at once
+  -p  partition (default $PARTITION)      -t  wall time (default $TIME)
+  -T  temperature / K (default $TEMP); replaces __T__ in the protocol
+  -a  job id to wait for (afterok), e.g. the GOAT job making the ensemble
+  -n  job name (default enan_<ensemble stem>); scancel -n <name> stops the restart chain
+  -E  conda env (name or path) with ensemble_analyzer (default $ENV)
+  -x  extra ensemble_analyzer arguments, quoted, e.g. -x "--include-H"
+  -G  load the private g-xTB 2.0.1 module (for g-xTB steps via ORCA ProgExt)
+  -f  overwrite an existing protocol.json here
+  -s  submit after writing run_enan.sh
+
+Protocol notes: atom indices (constraints, loc_freq, monitor_internals) are 0-based, as in ORCA;
+EDIT_* placeholders in a template must be filled in first (copy it and pass the copy to -P).
+USAGE
+    exit 1
+fi
+
+[[ ! -f "$PROTOCOL" && -f "$TEMPLATES/$PROTOCOL.json" ]] && PROTOCOL="$TEMPLATES/$PROTOCOL.json"
+if [[ ! -f "$PROTOCOL" ]]; then
+    echo "Error: protocol '$PROTOCOL' not found (templates: enan_rungen -l)"
+    exit 1
+fi
+if [[ -f protocol.json && ! protocol.json -ef "$PROTOCOL" ]] && ! $FORCE; then
+    echo "Error: protocol.json already exists here; use -f to overwrite it with $PROTOCOL"
+    exit 1
+fi
+if [[ ! -f "$INPUT" && -z "$AFTER" ]]; then
+    echo "Error: ensemble '$INPUT' not found (use -a <jobid> if it is still being generated)"
+    exit 1
+fi
+if [[ -n "$CPJ" ]] && (( CPJ < 1 || CPJ > CORES || CORES % CPJ != 0 )); then
+    echo "Error: -g $CPJ must divide -c $CORES"
+    exit 1
+fi
+
+[[ "$ENV" == */* ]] && ENV_DIR="$ENV" || ENV_DIR="$HOME/.conda/envs/$ENV"
+if [[ ! -x "$ENV_DIR/bin/ensemble_analyzer" ]]; then
+    echo "Error: no ensemble_analyzer in $ENV_DIR/bin (set the env with -E <name or path>)"
+    exit 1
+fi
+if [[ -n "$CPJ" ]] && ! grep -q cpu_per_job "$("$ENV_DIR/bin/python" -c 'import ensemble_analyzer.protocol.protocol as p; print(p.__file__)')"; then
+    echo "Error: the ensemble_analyzer in $ENV_DIR has no cpu_per_job support for -g (install the JamesOBrien2 fork)"
+    exit 1
+fi
+
+INPUT="$(cd "$(dirname "$INPUT")" && pwd)/$(basename "$INPUT")"
+STEM=$(basename "$INPUT"); STEM=${STEM%%.*}
+[[ -z "$NAME" ]] && NAME="enan_${STEM}"   # unique per species, so scancel -n only hits this chain
+
+# --- Write protocol.json ---
+# Fill in __T__, refuse leftover EDIT_* placeholders and set cpu_per_job on every step (-g).
+# Written to protocol.json.new first, so a failed check leaves an existing protocol.json alone.
+python3 - "$PROTOCOL" "$TEMP" "$CPJ" << 'PY' > protocol.json.new || { rm -f protocol.json.new; exit 1; }
+import json, sys
+path, temp, cpj = sys.argv[1:]
+text = open(path).read().replace("__T__", temp)
+if "EDIT" in text:
+    sys.exit("Error: %s still has EDIT placeholders:\n" % path
+             + "\n".join(l for l in text.splitlines() if "EDIT" in l))
+try:
+    protocol = json.loads(text)
+except json.JSONDecodeError as e:
+    sys.exit(f"Error: {path} is not valid JSON ({e})")
+if cpj:
+    for step in protocol.values():
+        step.setdefault("cpu_per_job", int(cpj))
+print(json.dumps(protocol, indent=4))
+PY
+mv protocol.json.new protocol.json
+
+# --- Generate the SLURM job script ---
+# Header: values from this command line. Body: copied verbatim, so its $ expand when the job runs.
+cat > run_enan.sh << EOF
+#!/bin/bash --login
+
+#SBATCH -p ${PARTITION}
+#SBATCH -n ${CORES}
+#SBATCH -t ${TIME}
+#SBATCH --job-name ${NAME}
+#SBATCH --signal=B:USR1@900
+$([[ -n "$AFTER" ]] && echo "#SBATCH --dependency=afterok:${AFTER}")
+
+NAME="${NAME}"
+ENSEMBLE="${INPUT}"
+ENAN_ARGS="-cpu \$SLURM_NTASKS -T ${TEMP} -o enan.out ${EXTRA}"
+
+module purge
+module load apps/binapps/orca/6.1.1-avx2
+$($GXTB && printf 'module load use.own\nmodule load g-xTB/2.0.1\nhash -r')
+# The env goes straight on PATH: no conda module needed (miniforge/24.11.2 was withdrawn on 26 Oct 2026)
+export PATH="${ENV_DIR}/bin:\$PATH"
+EOF
+
+cat >> run_enan.sh << 'EOF'
+export RSH_COMMAND=ssh
+# EnAn only uses ORCAVERSION to add "%freq vcd true" to freq jobs for >= 6; keep that off
+export ORCAVERSION=5.0.4
+
+# Work dir on shared /scratch (not node-local), so a restart on another node finds the checkpoint
+W=/scratch/$USER/enan_$(echo $SLURM_SUBMIT_DIR | md5sum | cut -c1-10)
+
+# --- Auto-restart: queue a --restart copy that only runs if this job fails (max 3) ---
+# scancel counts as a failure too, so stop the whole chain with: scancel -n $NAME
+TRY=${ENAN_TRY:-0}
+if (( TRY > 0 )) && [[ ! -f $W/checkpoint.json ]]; then
+    # EnAn checkpoints after each conformer, so no checkpoint means it crashed at start-up
+    echo "Previous try failed before finishing a conformer (see its slurm-*.out); not retrying."
+    exit 1
+fi
+if (( TRY == 0 )) && [[ ! -f $W/checkpoint.json && ! -f "$ENSEMBLE" ]]; then
+    echo "Ensemble $ENSEMBLE not found (did the GOAT job fail?)"
+    exit 1
+fi
+if (( TRY < 3 )); then
+    sbatch --dependency=afternotok:$SLURM_JOB_ID --kill-on-invalid-dep=yes \
+        --export=ALL,ENAN_TRY=$((TRY + 1)) --job-name $NAME $SLURM_SUBMIT_DIR/run_enan.sh
+fi
+
+mkdir -p $W
+if [[ ! -f $W/checkpoint.json ]]; then
+    cp "$ENSEMBLE" $W/ensemble.xyz
+    cp $SLURM_SUBMIT_DIR/protocol.json $W/
+fi
+cd $W
+echo "Work dir: $W  (try $TRY, job $SLURM_JOB_ID)" >> $SLURM_SUBMIT_DIR/$NAME.log
+
+# --- ORCA wrapper ---
+# EnAn sets OMP/MKL/OPENBLAS threads for its own jobs, but ORCA is MPI-parallel, so reset them to 1.
+# "--bind-to none": Open MPI would otherwise pin ranks, stacking them on the same cores
+# when the job straddles sockets or several ORCA jobs run at once (-g).
+cat > orca_wrap << WRAP
+#!/bin/bash
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+exec $(which orca) "\$@" "--bind-to none"
+WRAP
+chmod +x orca_wrap
+export ORCACOMMAND=$W/orca_wrap
+
+# Big ORCA files (.gbw, .densities) stay in $W; outputs, xyz and logs come back.
+# Also run 15 min before the time limit (USR1), so a timed-out try still leaves its results.
+sync_back() { rsync -a --exclude '*.tmp*' --exclude '*.gbw' --exclude '*.densities' $W/ $SLURM_SUBMIT_DIR/; }
+trap sync_back USR1
+
+# --- Run EnAn (a restart logs to enan_restart.out) ---
+if [[ -f checkpoint.json ]]; then
+    ensemble_analyzer --restart $ENAN_ARGS &
+else
+    ensemble_analyzer -e ensemble.xyz -p protocol.json $ENAN_ARGS &
+fi
+PID=$!
+# wait returns early when the USR1 trap fires; keep waiting until EnAn exits
+while :; do wait $PID; RC=$?; kill -0 $PID 2> /dev/null || break; done
+sync_back
+exit $RC
+EOF
+
+echo "Generated: run_enan.sh and protocol.json (T = ${TEMP} K, job name ${NAME}${CPJ:+, $((CORES / CPJ)) x ${CPJ}-core jobs})"
+
+# --- Optionally submit to SLURM ---
+if $SUBMIT; then
+    sbatch run_enan.sh
+fi
