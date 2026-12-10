@@ -113,8 +113,8 @@ Commands available via the [Crest documentation](https://crest-lab.github.io/cre
 
 ### Option 2: Batch Submission
 
-1. Download [sub_csf4_crest](../../scripts/submission/CSF3-4/CREST/sub_csf4_crest) and put it in your CSF bin
-1. `sub_csf4_crest -i input.xyz [-s] [solvent] [-c] [cores] [-ch] [charge] [-m] [multiplicity] [-e] [energy window (kcal/mol)]`
+1. Download [sub_crest](../../scripts/submission/CSF3-4/crest/sub_crest) and put it in your CSF bin
+1. `sub_crest -i input.xyz [-s] [solvent] [-c] [cores] [-ch] [charge] [-m] [multiplicity] [-e] [energy window (kcal/mol)]`
 
 Allows the user to run crest without requiring an interactive session.
 
