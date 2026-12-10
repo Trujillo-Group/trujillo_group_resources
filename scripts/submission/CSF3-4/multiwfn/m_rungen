@@ -1,0 +1,296 @@
+#!/usr/bin/python3
+
+#################################################
+######## Create Multiwfn SLURM runscript ########
+#################################################
+# Runs Multiwfn analyses on an ORCA .gbw/.loc file (or a .molden.input) in a temporary /scratch folder.
+#
+# Usage:
+#   m_rungen -i mol.gbw --nci --esp -s
+#   m_rungen -i mol.loc --ibo 52,54 -s
+#   m_rungen -i mol.molden.input --igmh 1-5/c -s
+#   m_rungen -i mol.gbw -x -p interactive -c 4 -t 0-2     (Multiwfn by hand on a compute node)
+#
+# Job name, runscript and log are all <mol>_multiwfn(.sh/.out).
+
+import argparse
+import os
+import re
+import sys
+
+slurm_time_pattern = re.compile(r"\d+(-\d+(:\d+){0,2}|(:\d+){0,2})")
+orbital_pattern = re.compile(r"(b?)(\d+)(?:-(\d+))?")
+# Atom lists in Multiwfn syntax separated by /; "c" = all atoms not in the fragments before it
+igmh_pattern = re.compile(r"[\d,\-]+(/([\d,\-]+|c))+")
+input_suffixes = (".gbw", ".loc", ".out", ".molden.input")
+
+# Multiwfn keystrokes per analysis, one menu choice per line; each run ends with "q".
+# Every analysis runs in its own Multiwfn session, so one wrong keystroke cannot derail the others.
+analysis_commands = {
+    "esp": [
+        "5", "1", "2", "2", "0",    # electron density, medium grid -> density.cub
+        "5", "12", "2", "2", "0",   # total ESP, medium grid -> totesp.cub (picture only; extrema below use their own mesh)
+        "12", "0", "1", "-1", "-1", # ESP on the rho=0.001 surface, extrema -> surfanalysis.txt
+    ],
+    "nci": [
+        "20", "1", "3",             # NCI, high grid (thin low-density isosurfaces need it)
+        "3",                        # func1.cub (sign(lambda2)rho) and func2.cub (RDG)
+        "2",                        # scatter points -> output.txt
+        "0", "0",
+    ],
+    "qtaim": [
+        "2", "2", "3", "4", "5",    # CP search from nuclei, atom pairs, triangles, pyramids
+        "8",                        # bond paths
+        "7", "0",                   # properties of all CPs -> CPprop.txt
+        "-10",                      # main menu ("0" here opens the CP viewer, which crashes headless)
+    ],
+    "spin": ["5", "5", "2", "2", "0"],  # spin density, medium grid -> spindensity.cub
+}
+
+
+def igmh_commands(fragments: str) -> list[str]:
+    """IGMH keystrokes: sl2r.cub, dg_inter.cub, atmdg.txt and IBSIW.txt."""
+    frags = fragments.split("/")
+    keys = ["20", "11", str(len(frags)), *frags,
+            "3",    # high grid
+            "3",    # export cubes
+            "6"]    # atom and atom-pair delta-g indices
+    if len(frags) > 2:
+        keys.append("1,2")  # with more than two fragments, option 6 asks which pair (tested on 2026.2.2)
+    # Integration grid 2 (high): Multiwfn calls option 1 too inaccurate for IGMH
+    return keys + ["2", "n", "0", "0"]
+
+
+def get_parser():
+    """Parse and validate command line arguments."""
+    parser = argparse.ArgumentParser(description="Create Multiwfn slurm runscript")
+    parser.add_argument("-i", "--input", help="ORCA .gbw (or the .loc/.out of the same job), or a .molden.input", required=True, type=str)
+    parser.add_argument("-c", "--cores", help="Number of cores; default=20", type=int, default=20)
+    parser.add_argument("-p", "--partition", help="Partition to run calculation on; default=multicore", type=str, default="multicore")
+    parser.add_argument("-t", "--time", help="Wall time, SLURM format (e.g. 2-0, 1-12:00:00); default=4-0", type=str, default="4-0")
+    parser.add_argument("-esp", "--esp", help="Electrostatic potential", action="store_true")
+    parser.add_argument("-nci", "--nci", help="Non-covalent interaction (NCI) analysis", action="store_true")
+    parser.add_argument("-qtaim", "--qtaim", help="QTAIM critical points", action="store_true")
+    parser.add_argument(
+        "-ibo", "--ibo", metavar="MOs", type=str,
+        help="IBO cubes from the .loc file of an ORCA IBO job; MO numbers as in the ORCA .out "
+        "(LOCALIZED MOLECULAR ORBITAL COMPOSITIONS), b<n> for beta, e.g. 52,54 or 50-55 or 22,b22",
+    )
+    parser.add_argument(
+        "-igmh", "--igmh", metavar="FRAGS", type=str,
+        help="IGMH between fragments; 1-based atom lists in Multiwfn syntax separated by /, "
+        "c = all remaining atoms, e.g. 1-2/3-14, 1-5/c or 1-5,9/6-8/10-20 (atmdg.txt is for fragments 1,2)",
+    )
+    parser.add_argument("-spin", "--spin", help="Spin density cube (open shell)", action="store_true")
+    parser.add_argument(
+        "-mo", "--mo", metavar="MOs", type=str,
+        help="Canonical MO cubes; MO numbers as in the ORCA .out (ORBITAL ENERGIES, NO column), "
+        "b<n> for beta, e.g. 7 or 6,7,8 or 6-8",
+    )
+    parser.add_argument("-x", "--interactive", action="store_true",
+                        help="Open Multiwfn by hand on a compute node (srun) instead of running analyses")
+    parser.add_argument("-s", "--submit", help="Submit job after creating runscript", action="store_true")
+
+    if len(sys.argv) == 1:
+        parser.print_help()
+        sys.exit(1)
+
+    args = parser.parse_args()
+
+    if not os.path.isfile(args.input):
+        parser.error(f"input file '{args.input}' not found")
+    if not args.input.endswith(input_suffixes):
+        parser.error("input must be a .gbw, .loc, .out or .molden.input file")
+    if not slurm_time_pattern.fullmatch(args.time):
+        parser.error(f"invalid time '{args.time}'; use SLURM format, e.g. 2-0, 1-12:00:00")
+    validate_queue_config(parser, args.cores, args.partition)
+
+    analyses = [args.esp, args.nci, args.qtaim, args.ibo, args.igmh, args.spin, args.mo]
+    if args.interactive and any(analyses):
+        parser.error("-x opens Multiwfn by hand; do not combine it with analysis flags")
+    if not args.interactive and not any(analyses):
+        parser.error("specify at least one analysis: --esp, --nci, --qtaim, --ibo, --igmh, --spin, --mo (or -x)")
+    for flag in ("ibo", "mo"):
+        if getattr(args, flag):
+            try:
+                setattr(args, flag, expand_orbitals(getattr(args, flag)))
+            except ValueError as bad:
+                parser.error(f"--{flag}: bad orbital '{bad}'; use e.g. 52,54 or 50-55 or b22")
+    if args.ibo and args.input.endswith(".molden.input"):
+        parser.error("--ibo needs the .loc file of an ORCA IBO job, not a .molden.input")
+    if args.ibo:
+        loc = re.sub(r"\.(gbw|loc|out)$", ".loc", args.input)
+        if not os.path.isfile(loc):
+            parser.error(f"--ibo needs {loc} from an ORCA IBO job (%loc), but it was not found")
+    if args.igmh and not igmh_pattern.fullmatch(args.igmh):
+        parser.error(f"invalid IGMH fragments '{args.igmh}'; use e.g. 1-5/6-12 or 1-5/c")
+
+    return args
+
+
+def validate_queue_config(parser, cores: int, partition: str) -> None:
+    """Same single-node checks as orca_rungen."""
+    max_cores = 40 if partition == "multicore_small" else 168
+    if not 1 <= cores <= max_cores:
+        parser.error(f"{cores} cores requested; {partition} allows 1-{max_cores} on one node")
+    if cores == 1 and partition != "serial":
+        parser.error("a 1-core job should use the serial partition: -p serial")
+    if cores > 1 and partition == "serial":
+        parser.error(f"{cores} cores need a multicore partition: -p multicore")
+
+
+def ensure_settings_ini() -> None:
+    """Set iusegui= 0 in ~/multiwfn/settings.ini, as compute nodes have no display."""
+    settings = os.path.expanduser("~/multiwfn/settings.ini")
+    os.makedirs(os.path.dirname(settings), exist_ok=True)
+
+    lines = open(settings).read().splitlines() if os.path.isfile(settings) else []
+    new_lines = ["iusegui= 0" if line.startswith("iusegui=") else line for line in lines]
+    if "iusegui= 0" not in new_lines:
+        new_lines.append("iusegui= 0")
+
+    if new_lines != lines:
+        with open(settings, "w") as f:
+            f.write("\n".join(new_lines) + "\n")
+        print(f"Set iusegui= 0 in {settings}")
+
+
+def multiwfn_run(molden_file: str, cores: int, label: str, keys: list[str]) -> str:
+    """One Multiwfn session fed by a heredoc, appended to the log, with a marker if it fails."""
+    return (
+        f'\necho "=== {label} ===" >> "$log"\n'
+        f'Multiwfn {molden_file} -nt {cores} >> "$log" 2>&1 << \'MWFN\' || echo "=== {label} FAILED (exit $?) ===" >> "$log"\n'
+        + "\n".join(keys) + "\nq\nMWFN\n"
+    )
+
+
+def expand_orbitals(spec: str) -> list[str]:
+    """'50-52,b22' -> ['50', '51', '52', 'b22']; b50-52 is beta 50 to 52."""
+    orbitals = []
+    for token in spec.split(","):
+        match = orbital_pattern.fullmatch(token)
+        if not match:
+            raise ValueError(token)
+        beta, first, last = match.groups()
+        first, last = int(first), int(last or first)
+        if last < first:
+            raise ValueError(token)
+        orbitals += [f"{beta}{n}" for n in range(first, last + 1)]
+    return orbitals
+
+
+def cube_runs(molden_file: str, cores: int, orbitals: list[str], prefix: str) -> str:
+    """One Multiwfn session per orbital, writing <prefix>_<MO>.cub."""
+    script = ""
+    for mo in orbitals:
+        # ORCA counts orbitals from 0 and Multiwfn from 1; Multiwfn takes beta orbitals as negative
+        index = -(int(mo[1:]) + 1) if mo.startswith("b") else int(mo) + 1
+        # orbital wavefunction, medium grid, export MOvalue.cub
+        script += multiwfn_run(molden_file, cores, f"{prefix}_{mo}", ["5", "4", str(index), "2", "2", "0"])
+        script += f"[ -f MOvalue.cub ] && mv MOvalue.cub {prefix}_{mo}.cub\n"
+    return script
+
+
+def create_runscript(args, job: str, name: str) -> str:
+    """Create SLURM runscript text."""
+    source_dir = os.path.dirname(os.path.abspath(args.input))
+    molden_input = args.input.endswith(".molden.input")
+    if molden_input:
+        inputs = f"{job}.molden.input"
+    else:
+        inputs = f"{job}.gbw {job}.loc"
+
+    script = f"""#!/bin/bash --login
+#SBATCH -p {args.partition}
+#SBATCH -n {args.cores}
+#SBATCH -t {args.time}
+#SBATCH --job-name {name}
+
+module purge
+module load apps/binapps/multiwfn/2026.2.2
+module load apps/binapps/orca/6.1.1-avx2
+
+export Multiwfnpath=$HOME/multiwfn
+
+# Multiwfn segfaults on large grids with the default stack size
+ulimit -s unlimited
+export OMP_STACKSIZE=200M
+unset DISPLAY
+
+log=$SLURM_SUBMIT_DIR/{name}.out
+
+# Work in a temporary scratch folder (as orca_rungen); results are copied back on exit,
+# including on timeout or Ctrl-C, and the input copies are not
+mkdir -p /scratch/$USER
+tdir=$(mktemp -d /scratch/$USER/mwfnjob_$SLURM_JOB_ID-XXXX)
+cleanup() {{
+    cd $tdir && rm -f {inputs}
+    cp -r $tdir/. $SLURM_SUBMIT_DIR/
+    rm -rf $tdir
+    echo "Job completed: $(date)" >> "$log"
+}}
+trap cleanup EXIT
+trap 'exit 1' TERM INT
+
+for f in {inputs}; do
+    [ -f "{source_dir}/$f" ] && cp "{source_dir}/$f" $tdir/
+done
+cd $tdir
+
+echo "Job execution start: $(date)" > "$log"
+echo "Slurm Job ID is: $SLURM_JOB_ID" >> "$log"
+echo "Slurm Job name is: $SLURM_JOB_NAME" >> "$log"
+echo "Hostname: $HOSTNAME" >> "$log"
+echo "Working directory: $tdir" >> "$log"
+"""
+
+    # Everything except --ibo works on the canonical orbitals, which a .gbw has to be converted to
+    needs_canonical = args.interactive or any([args.esp, args.nci, args.qtaim, args.igmh, args.spin, args.mo])
+    if needs_canonical and not molden_input:
+        script +=f'\norca_2mkl {job} -molden >> "$log" 2>&1 || echo "=== orca_2mkl FAILED (exit $?) ===" >> "$log"\n'
+
+    if args.interactive:
+        # Keyboard and screen stay attached to the terminal (srun --pty)
+        return script + f"\nMultiwfn {job}.molden.input -nt {args.cores}\n"
+
+    for label in analysis_commands:
+        if getattr(args, label):
+            script += multiwfn_run(f"{job}.molden.input", args.cores, label, analysis_commands[label])
+    if args.igmh:
+        script += multiwfn_run(f"{job}.molden.input", args.cores, "igmh", igmh_commands(args.igmh))
+
+    if args.ibo:
+        # The .loc file is in .gbw format; convert a copy so the job's own .gbw is untouched
+        script += (
+            f"\ncp {job}.loc {job}_ibo.gbw\n"
+            f'orca_2mkl {job}_ibo -molden >> "$log" 2>&1\n'
+            f"rm {job}_ibo.gbw\n"
+            + cube_runs(f"{job}_ibo.molden.input", args.cores, args.ibo, f"{job}_ibo")
+        )
+
+    if args.mo:
+        script += cube_runs(f"{job}.molden.input", args.cores, args.mo, f"{job}_mo")
+
+    return script
+
+
+if __name__ == "__main__":
+    args = get_parser()
+
+    ensure_settings_ini()
+
+    job = re.sub(r"\.(gbw|loc|out|molden\.input)$", "", os.path.basename(args.input))
+    name = f"{job}_multiwfn"
+    runscript = f"{name}.sh"
+
+    with open(runscript, "w") as f:
+        f.write(create_runscript(args, job, name))
+
+    print(f"Runscript {runscript} has been created.")
+
+    if args.interactive:
+        # #SBATCH lines are ignored by srun, so pass the same resources explicitly;
+        # one task with all cores, else srun starts one copy of the script per core
+        os.system(f"srun -p {args.partition} -n 1 -c {args.cores} -t {args.time} --pty bash --login {runscript}")
+    elif args.submit:
+        os.system(f"sbatch {runscript}")
