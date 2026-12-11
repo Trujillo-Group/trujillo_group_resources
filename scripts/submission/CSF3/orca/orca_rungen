@@ -322,7 +322,7 @@ def check_cores_and_mem(input_file: str, cores: int, cpg: int, args) -> None:
 
 
 def _handle_maxcore_settings(lines: str, args) -> str:
-    target_mem = 4096 if args.partition == "multicore_small" else 8192
+    target_mem = 4000 if args.partition == "multicore_small" else 8000
 
     mem_reg = re.compile(r"\s*\%maxcore\s*(\d+)\n", re.IGNORECASE)
     maxcore_matches = mem_reg.findall(lines)
