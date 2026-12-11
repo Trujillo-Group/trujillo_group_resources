@@ -4,7 +4,7 @@ The scripts are written in python or bash and can be run on CSF3 directly or fro
 
 ## Scripts
 
-**orca/orca_rungen** - ORCA 6.1.1 (`-o5` for ORCA 5.0.4), NBO7 (`-nbo`), g-xTB (`--gxtb`)
+**orca/orca_rungen** - ORCA 6.1.1 (`-o5` for ORCA 5.0.4, `-o7` for ORCA 7.0.0, `-o7gpu` for ORCA 7.0.0 on a GPU), NBO7 (`-nbo`), g-xTB (`--gxtb`)
 
 **multiwfn/m_rungen** - Multiwfn (Use for MEP, NCI, QTAIM, IGMH, Spin Density, IBO, MOs)
 

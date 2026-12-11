@@ -38,12 +38,20 @@ def custom_print(string: str, print_type: str = "default") -> str:
     return new_string
 
 
-def validate_queue_config(cores: int, nodes: int, partition: str) -> None:
+def validate_queue_config(cores: int, nodes: int, partition: str, gpu: bool = False) -> None:
     """Validate that partition choice makes sense for cores and nodes configuration."""
     max_cores = 40 if partition == "multicore_small" else 168
 
     if nodes < 1:
         raise ValueError("Invalid node configuration! Must request at least 1 node.")
+
+    if gpu:
+        # CSF3 GPU partitions (gpuA = A100, gpuL = L40S): max 12 cores per GPU, one GPU requested.
+        if not partition.startswith("gpu"):
+            raise ValueError(f"-o7gpu needs a GPU partition (gpuA or gpuL), but '{partition}' specified.")
+        if nodes != 1 or not 1 <= cores <= 12:
+            raise ValueError(f"-o7gpu requests 1 GPU on 1 node: use 1-12 cores (got {cores} cores, {nodes} nodes).")
+        return
 
     if nodes == 1 and cores > max_cores:
         raise ValueError(
@@ -78,9 +86,15 @@ def validate_queue_config(cores: int, nodes: int, partition: str) -> None:
             raise ValueError(f"Invalid core configuration: {cores} cores on 1 node.")
 
 
-def get_orca_nbo_modules(use_orca5: bool, use_nbo: bool) -> tuple[str, str]:
+def get_orca_nbo_modules(use_orca5: bool, use_nbo: bool, use_orca7: bool = False, use_gpu: bool = False) -> tuple[str, str]:
     """Get ORCA and NBO module commands for CSF3."""
-    if use_orca5:
+    if use_gpu:
+        orca_module = "module load apps/binapps/orca/7.0.0-cuda12"
+        nbo = "i8"
+    elif use_orca7:
+        orca_module = "module load apps/binapps/orca/7.0.0-avx2"
+        nbo = "i8"
+    elif use_orca5:
         orca_module = "module load apps/binapps/orca/5.0.4"
         nbo = "i4"
     else:
@@ -120,12 +134,12 @@ def get_parser():
     parser.add_argument(
         "-p",
         "--partition",
-        help="Partition to run calculation on",
+        help="Partition to run calculation on; default multicore, or gpuA with -o7gpu",
         required=False,
         type=str,
-        default="multicore",
+        default=None,
     )
-    parser.add_argument("-c", "--cores", help="Number of cores", required=False, type=int, default=20)
+    parser.add_argument("-c", "--cores", help="Number of cores; default 20, or 12 with -o7gpu", required=False, type=int, default=None)
     parser.add_argument(
         "-t",
         "--time",
@@ -151,6 +165,19 @@ def get_parser():
         action="store_true",
     )
     parser.add_argument(
+        "-o7",
+        "--orca7",
+        help="Request Orca 7.0.0-avx2 module",
+        action="store_true",
+    )
+    parser.add_argument(
+        "-o7gpu",
+        "--orca7gpu",
+        dest="gpu",
+        help="Request 1 GPU and the Orca 7.0.0-cuda12 module (implies -o7)",
+        action="store_true",
+    )
+    parser.add_argument(
         "-inter",
         "--interactive",
         help="Run script interactively",
@@ -169,6 +196,16 @@ def get_parser():
 
     if not any(vars(args).values()) or args.interactive:
         args = parse_interactively()
+
+    args.orca7 = args.orca7 or args.gpu
+    if args.partition is None:
+        args.partition = "gpuA" if args.gpu else "multicore"
+    if args.cores is None:
+        args.cores = 12 if args.gpu else 20
+
+    if args.orca5 and args.orca7:
+        print(custom_print("Choose either Orca 5 or Orca 7, not both.", "error"))
+        sys.exit()
 
     if not TIME_RE.fullmatch(args.time):
         print(custom_print(f"Invalid time '{args.time}'. Use SLURM format, e.g. 2-0, 1-12:00:00", "error"))
@@ -190,9 +227,14 @@ def parse_interactively():
 
     orca_version = input(
         "Which version of ORCA do you want to use? "
-        "(enter 5 for ORCA 5.0.4 or 6 ORCA 6.1.1-avx2) "
+        "(enter 5 for ORCA 5.0.4, 6 for ORCA 6.1.1-avx2 or 7 for ORCA 7.0.0) "
     )
     orca5 = orca_version == "5"
+    orca7 = orca_version == "7"
+    gpu = orca7 and input("Do you want to run on a GPU (ORCA 7.0.0-cuda12)? (y/N) ").capitalize() == "Y"
+    if gpu:
+        max_cores = 12
+        host_name = "one GPU"
 
     nbo_answer = input("Do you want to use the NBO module? (Y/n) ").capitalize()
     nbo = nbo_answer != "N"
@@ -247,10 +289,12 @@ def parse_interactively():
         nbo=nbo,
         gxtb=gxtb,
         orca5=orca5,
+        orca7=orca7,
+        gpu=gpu,
         interactive=True,
         submit=submit,
         time=time,
-        partition="multinode" if nodes > 1 else ("multicore" if cores > 1 else "serial"),
+        partition="gpuA" if gpu else ("multinode" if nodes > 1 else ("multicore" if cores > 1 else "serial")),
     )
 
     return args
@@ -470,7 +514,7 @@ def _handle_nprocs_settings(lines: str, cores: int, cpg: int, args) -> str:
     return lines
 
 
-def create_runscript(queue, cores, nodes, time, input_file, orca_module, nbo_module, use_gxtb=False):
+def create_runscript(queue, cores, nodes, time, input_file, orca_module, nbo_module, use_gxtb=False, use_gpu=False):
     """Create SLURM runscript text."""
     gxtb_module = ""
     if use_gxtb:
@@ -486,6 +530,9 @@ def create_runscript(queue, cores, nodes, time, input_file, orca_module, nbo_mod
             queue, cores, nodes, time, input_file.rsplit(".", 1)[0]
         )
     )
+
+    if use_gpu:
+        script += "\n#SBATCH -G 1                # (or --gpus=) Number of GPUs"
 
     script += (
         """
@@ -613,10 +660,10 @@ echo "Job completed: $(date)" >> $SLURM_SUBMIT_DIR/$job.out
 if __name__ == "__main__":
     args = get_parser()
 
-    orca_module, nbo_module = get_orca_nbo_modules(args.orca5, args.nbo)
+    orca_module, nbo_module = get_orca_nbo_modules(args.orca5, args.nbo, args.orca7, args.gpu)
 
     try:
-        validate_queue_config(args.cores, args.nodes, args.partition)
+        validate_queue_config(args.cores, args.nodes, args.partition, args.gpu)
     except ValueError as e:
         print(custom_print(str(e), "error"))
         sys.exit()
@@ -643,6 +690,7 @@ if __name__ == "__main__":
                 orca_module,
                 nbo_module,
                 args.gxtb,
+                args.gpu,
             )
         )
 
