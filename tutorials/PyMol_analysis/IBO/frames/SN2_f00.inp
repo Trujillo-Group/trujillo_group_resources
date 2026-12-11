@@ -1,0 +1,6 @@
+! r2SCAN-3c CPCM(water)
+%loc
+  LocMet IAOIBO
+end
+
+* xyzfile -1 1 SN2_f00.xyz

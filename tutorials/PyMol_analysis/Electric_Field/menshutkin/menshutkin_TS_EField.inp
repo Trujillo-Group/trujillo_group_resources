@@ -1,0 +1,6 @@
+! r2SCAN-3c CPCM(water)
+%scf
+  EField -0.000001, 0.000000, -0.003889   # 0.2 V/A along Cl->N, in a.u.
+end
+
+* xyzfile 0 1 menshutkin_TS_path.xyz

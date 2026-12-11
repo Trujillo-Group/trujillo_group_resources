@@ -1,0 +1,6 @@
+$constrain
+  force constant=1.0
+  distance: 1, 2, 2.26
+$scan
+  1: 2.26, 1.45, 28
+$end

@@ -36,6 +36,7 @@ Secondly the [Getting Started](tutorials/getting_started) section is highly reco
 - **[NBO](tutorials/NBO/README.md)**
 - **[NCI Plot](tutorials/NCI_Plot/README.md)**
 - **[AIMAll](tutorials/AIMAll/README.md)**
+- **[Analysis figures in PyMOL (ESP, MOs, NCI, NBO, QTAIM, IGMH, IBO, spin, electric field)](tutorials/PyMol_analysis/README.md)**
 
 # Directories Overview
 
@@ -56,7 +57,8 @@ Secondly the [Getting Started](tutorials/getting_started) section is highly reco
      ├── CREST                Step by step Conformational Search tutorial with CREST
      ├── AIMAll               Step by step Atoms-In-Molecules tutorial with AIMAll & Gaussian
      ├── NCI Plot             Step by step tutorial for visualisation of NCI plots with VMD
-     └── NBO                  Step by step Non-Bonding Orbitals tutorial with Gaussian
+     ├── NBO                  Step by step Non-Bonding Orbitals tutorial with Gaussian
+     └── PyMol_analysis       ORCA → Multiwfn (m_rungen) → PyMOL figures for nine analyses
 ```
 
 ## Guidelines for Uploading Scripts
