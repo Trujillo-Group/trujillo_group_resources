@@ -1,0 +1,9 @@
+! r2SCAN-3c OptTS Freq IRC CPCM(water)
+%geom
+  Calc_Hess true
+end
+%irc
+  MaxIter 100
+end
+
+* xyzfile -1 1 SN2_TS_init.xyz

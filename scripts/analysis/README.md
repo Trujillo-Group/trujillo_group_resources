@@ -6,6 +6,10 @@ This directory contains a collection of scripts that can be used to analyse and 
 
 ### General
 
+- [`Style.py`](PyMol/Style.py): PyMol styling (`bns`, `setPretty`, `MOs`), after Rob Paton's original, extended by Jonathan Di Pietro
+
+- [`*_plugin.py`](PyMol/): PyMol scripts for automated visualisation of various analyses (ESP, NBO, QTAIM, NCI, Spin Density, IGMH, IBO, MOs); see the [tutorials](../../tutorials/PyMol_analysis/README.md)
+
 - [`spyrmsd_filter.py`](general/spyrmsd_filter.py): Filters conformers based on symmetry corrected RMSD. This script is used in the [CREST tutorial](../../tutorials/CREST/README.md#symmetry-corrected-rmsd).
 
 - [`mep_jmol`](general/mep_jmol): Generates a Jmol script for visualising a molecular electrostatic potential (MEP) surface. This script is used in the [MEP tutorial](../../tutorials/MEP/README.md).

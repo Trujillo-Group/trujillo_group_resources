@@ -1,0 +1,6 @@
+! r2SCAN-3c NBO
+%nbo
+  NBOKEYLIST = "$NBO NPA BNDIDX E2PERT PLOT $END"
+end
+
+* xyzfile 0 1 water_dimer.xyz
