@@ -55,4 +55,4 @@ run ~/bin/PyMol/nci_plugin.py
 NCI func1.cub, func2.cub
 ```
 
-Options (`help NCI`): `NCI func1.cub, func2.cub, 0.5, -0.04, 0.04, roma` sets the RDG isovalue, the colour range and the palette. `bgr` gives the classic blue/green/red. `roma` keeps the same order but is colour-blind friendly. Hide the colour bar with `disable nci_ramp`. [`NCI_water_trimer.pml`](NCI_water_trimer.pml) renders the figure above.
+Options (`help NCI`): `NCI func1.cub, func2.cub, 0.5, -0.04, 0.04, roma` sets the RDG isovalue, the colour range and the palette. `double=1` halves the grid spacing for a smoother surface from a coarse cube. `bgr` gives the classic blue/green/red. `roma` keeps the same order but is colour-blind friendly. Hide the colour bar with `disable nci_ramp`. [`NCI_water_trimer.pml`](NCI_water_trimer.pml) renders the figure above.

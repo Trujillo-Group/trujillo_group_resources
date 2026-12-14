@@ -61,17 +61,24 @@ def _count(arg):
     arg = str(arg).strip().lower()
     return None if arg in ("all", "") else int(arg)
 
-# Draw a small sphere on each extremum and a label with its value.
+# Put each extremum in its own object (a sphere and a signed label), grouped in esp_min / esp_max,
+# so single extrema can be hidden.
 def _mark(extrema, kind, colour):
+    names = []
     for num, value, x, y, z in extrema:
-        cmd.pseudoatom(f"esp_{kind}", name=f"{kind}{num}", pos=[x, y, z])
-        cmd.pseudoatom("esp_labels", name=f"{kind}{num}", label=f"{value:.4f}",
+        obj = f"esp_{kind}{num}"
+        cmd.pseudoatom(obj, name="pt", pos=[x, y, z])
+        cmd.pseudoatom(obj, name="lb", label=f"{value:+.4f}",
                        pos=[x + LABEL_OFFSET, y + LABEL_OFFSET, z + LABEL_OFFSET])
-    if extrema:
-        cmd.show_as("spheres", f"esp_{kind}")
-        cmd.set("sphere_scale", 0.2, f"esp_{kind}")
-        cmd.color(colour, f"esp_{kind}")
-
+        cmd.hide("everything", obj)
+        cmd.show("spheres", f"{obj} and name pt")
+        cmd.show("labels", f"{obj} and name lb")
+        cmd.set("sphere_scale", 0.2, obj)
+        cmd.color(colour, obj)
+        cmd.set("label_color", "black", obj)
+        names.append(obj)
+    if names:
+        cmd.group(f"esp_{kind}", " ".join(names))
 
 def ESP(dens="density.cub", esp="totesp.cub", surfanalysis="surfanalysis.txt",
         num_highest="all", num_lowest="all", cmap="roma", vmin="", vmax="", reverse=0):
@@ -97,8 +104,9 @@ def ESP(dens="density.cub", esp="totesp.cub", surfanalysis="surfanalysis.txt",
         reverse      = flip the colour map, 1 or 0 (default: 0)
 
         Minima and maxima are ranked separately, because a minimum can have a positive ESP.
-        Output goes in the group "esp" (esp_density, esp_map, esp_ramp, esp_surface,
-        esp_min, esp_max, esp_labels), which is replaced on each call.
+        Output goes in the group "esp" (esp_density, esp_map, esp_ramp, esp_surface and the
+        subgroups esp_min, esp_max), which is replaced on each call. Each extremum is its own
+        object, e.g. esp_min3 (number as in surfanalysis.txt), so single ones can be hidden.
 
     EXAMPLES
 
@@ -129,8 +137,8 @@ def ESP(dens="density.cub", esp="totesp.cub", surfanalysis="surfanalysis.txt",
     step = ((hi - lo) or 1e-12) / (len(colours) - 1)
     levels = [lo + i * step for i in range(len(colours))]
 
-    objects = "esp_density esp_map esp_ramp esp_surface esp_min esp_max esp_labels"
-    cmd.delete(objects)
+    objects = "esp_density esp_map esp_ramp esp_surface esp_min esp_max"
+    cmd.delete("esp " + objects + " esp_min* esp_max*")
 
     cmd.load(dens, "esp_density")
     cmd.load(esp, "esp_map")
@@ -145,10 +153,6 @@ def ESP(dens="density.cub", esp="totesp.cub", surfanalysis="surfanalysis.txt",
     highest = sorted(maxima, key=lambda e: -e[1])[:_count(num_highest)]
     _mark(lowest, "min", "blue")
     _mark(highest, "max", "black")
-    if lowest or highest:
-        cmd.hide("everything", "esp_labels")
-        cmd.show("labels", "esp_labels")
-        cmd.set("label_color", "black", "esp_labels")
 
     cmd.disable("esp_density esp_map")
     cmd.group("esp", objects)

@@ -13,6 +13,8 @@ color red, n_pos
 color red, s_pos
 color blue, n_neg
 color blue, s_neg
+set transparency, 0.5, n_*
+set transparency, 0.5, s_*
 orient mol and index 1+2+3+4
 zoom mol, 2.5
 ray 1400, 1000

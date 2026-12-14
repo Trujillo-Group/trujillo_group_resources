@@ -80,6 +80,7 @@ def IBO(ibo, folder="", level=0.05, pos="red", neg="blue"):
 
     cmd.color(pos, "ibo_pos")
     cmd.color(neg, "ibo_neg")
+    cmd.set("transparency", 0.5, "ibo_pos ibo_neg")
     cmd.disable("ibo_map")
     cmd.group("ibo", objects)
 

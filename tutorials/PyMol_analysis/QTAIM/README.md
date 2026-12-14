@@ -52,11 +52,12 @@ run ~/bin/PyMol/qtaim_plugin.py
 QTAIM CPprop.txt, mol, bcp+rcp, rho
 ```
 
-`QTAIM cpfile, mol, types, label, size`:
-- `types` picks the CP types to show: `ncp`, `bcp`, `rcp`, `ccp`, joined by `+`.
+`QTAIM cpfile, mol, types, label, size, split`:
+- `types` picks the CP types to show: `ncp`, `bcp`, `rcp`, `ccp`, joined by `+`. `ncbcp` shows only the BCPs between atoms that are not covalently bonded (H-bonds and other contacts).
+- `split=1` puts each BCP in its own subgroup (e.g. `qtaim_B31_H11_O8`: the H-bond BCP), so you can hide single BCPs. It is on by default for `types=ncbcp`.
 - `label` picks the BCP value to print: `rho`, `lap`, `H`, `V`, `G`, `ellip` or `none`.
 - BCPs between atoms that are not covalently bonded get a dashed atom–BCP–atom line. This is a straight line, not the true curved bond path.
-- The labelled value is also stored as the CP's b-factor, so `spectrum b, blue_white_red, qtaim_bcp` colours the BCPs by it.
+- The labelled value is also stored as the CP's b-factor, so `spectrum b, okabe-blue_white_okabe-orange, qtaim_bcp` colours the BCPs by it. `spectrum` splits the palette at `_`, which is why the colours in `colours.py` use `-` in their names.
 
 [`QTAIM_salicylaldehyde.pml`](QTAIM_salicylaldehyde.pml) renders the figure above.
 
