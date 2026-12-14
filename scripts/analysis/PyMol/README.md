@@ -7,6 +7,16 @@ The cube files and text files they read are made on CSF3 with [`m_rungen`](../..
 
 Step-by-step examples for every analysis are in [`tutorials/PyMol_analysis`](../../../tutorials/PyMol_analysis/README.md).
 
+## Setup
+
+Copy this folder anywhere (we use `~/bin/PyMol`). No paths inside the scripts need editing: `Style.py` finds `colours.py` and the plugins in its own folder. Only two things point at the folder:
+- `~/.pymolrc`: add `run /path/to/PyMol/Style.py` and `setPretty`, so every session starts styled.
+- the tutorial `.pml` files, which `run ~/bin/PyMol/<plugin>.py`. If you put the folder elsewhere, change that path, or symlink it: `ln -s /path/to/PyMol ~/bin/PyMol`.
+
+Load `Style.py` with `run`, not `import`. It finds its folder through PyMOL's `run`.
+
+## Use
+
 Recommended use of these requires the following in PyMol:
 
     ( Load styling )
@@ -20,9 +30,8 @@ Recommended use of these requires the following in PyMol:
     5. ESP density.cub, totesp.cub, surfanalysis.txt
     ( Set up PyMol for figure )
     6. setPretty
-    7. bg_color white
-    8. ray 1500
-    9. png esp.png
+    7. ray 1500
+    8. png esp.png
 
 Every command prints its usage with `help <command>`, e.g. `help ESP`.
 
