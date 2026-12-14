@@ -111,7 +111,23 @@ def BallnStickThick(arg1, color):
 def bns(selection="all", color="grey85"):
     BallnStickThickH(selection, color)
 
-# Orbital isosurfaces at +/-0.03 (red +, blue -)
+# bnsg selection: bns with gray75 carbons
+def bnsg(selection="all"):
+    BallnStickThickH(selection, "gray75")
+
+# wray file [, width [, height]]: ray-trace on an opaque white background, save the PNG, then restore the background settings
+def wray(filename, width=2000, height=0):
+    old_bg = cmd.get("bg_rgb")
+    old_opaque = cmd.get("ray_opaque_background")
+    cmd.bg_color("white")
+    cmd.set("ray_opaque_background", 1)
+    try:
+        cmd.png(filename, int(width), int(height), ray=1)
+    finally:
+        cmd.set("bg_rgb", old_bg)
+        cmd.set("ray_opaque_background", old_opaque)
+
+# Orbital isosurfaces at +/-0.03 (red +, blue -), half transparent so the molecule shows through
 def MOs(arg1):
     namep = "pMO_" + arg1
     namen = "nMO_" + arg1
@@ -119,6 +135,7 @@ def MOs(arg1):
     cmd.isosurface(namen, arg1, -0.03)
     cmd.color("red", namep)
     cmd.color("blue", namen)
+    cmd.set("transparency", 0.5, f"{namep} {namen}")
 
 # As MOs, drawn as mesh
 def MOs2(arg1):
@@ -164,18 +181,21 @@ def prettyProteinBindingSite(chain, binding_residues=None, ligand_resn=None):
 
     cmd.hide("sticks", f"({chain}) and backbone")
 
-# House render settings (ray-trace outline, lighting, CMYK)
+# House render settings: white workspace, transparent PNG background, thin black outline, low shine, CMYK
 def setPretty():
+    cmd.bg_color("white")
+    cmd.set("ray_opaque_background", "off")
     cmd.set("orthoscopic", 0)
-    cmd.set("transparency", 0.5)
+    cmd.set("transparency", 0.1)
     cmd.set("dash_gap", 0)
     cmd.set("ray_trace_mode", 1)
     cmd.set("ray_trace_color", "black")
+    cmd.set("ray_trace_gain", 0.1)
     cmd.set("antialias", 3)
     cmd.set("ambient", 0.5)
     cmd.set("spec_count", 5)
     cmd.set("shininess", 50)
-    cmd.set("specular", 1)
+    cmd.set("specular", 0.1)
     cmd.set("reflect", 0.1)
     cmd.space("cmyk")
 
@@ -184,6 +204,8 @@ cmd.extend("prettyProteinBindingSite", prettyProteinBindingSite)
 cmd.extend("BallnStick", BallnStick)
 cmd.extend("BallnStickThick", BallnStickThick)
 cmd.extend("bns", bns)
+cmd.extend("bnsg", bnsg)
+cmd.extend("wray", wray)
 cmd.extend("Add_VDW", Add_VDW)
 cmd.extend("MOs", MOs)
 cmd.extend("MOs2", MOs2)

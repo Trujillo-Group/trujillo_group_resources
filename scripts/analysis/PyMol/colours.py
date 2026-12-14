@@ -24,29 +24,29 @@ for color_name, rgb in color_palette.items():
 
 # Pastel set
 custom_colors = {
-    'pastel_canary':      [251/255, 248/255, 204/255],
-    'pastel_orangecream': [253/255, 228/255, 207/255],
-    'pastel_peach':       [255/255, 207/255, 210/255],
-    'pastel_lightpurple': [241/255, 192/255, 232/255],
-    'pastel_purple':      [207/255, 186/255, 240/255],
-    'pastel_purpleblue':  [163/255, 196/255, 243/255],
-    'pastel_blue':        [144/255, 219/255, 244/255],
-    'pastel_lightblue':   [142/255, 236/255, 245/255],
-    'pastel_marine':      [152/255, 245/255, 225/255],
-    'pastel_green':       [185/255, 251/255, 192/255]
+    'pastel-canary':      [251/255, 248/255, 204/255],
+    'pastel-orangecream': [253/255, 228/255, 207/255],
+    'pastel-peach':       [255/255, 207/255, 210/255],
+    'pastel-lightpurple': [241/255, 192/255, 232/255],
+    'pastel-purple':      [207/255, 186/255, 240/255],
+    'pastel-purpleblue':  [163/255, 196/255, 243/255],
+    'pastel-blue':        [144/255, 219/255, 244/255],
+    'pastel-lightblue':   [142/255, 236/255, 245/255],
+    'pastel-marine':      [152/255, 245/255, 225/255],
+    'pastel-green':       [185/255, 251/255, 192/255]
 }
 
 for color_name, rgb in custom_colors.items():
     cmd.set_color(color_name, rgb)
 
 okabe_ito = {
-    'okabe_orange':        [230/255, 159/255,   0/255],
-    'okabe_skyblue':       [ 86/255, 180/255, 233/255],
-    'okabe_bluishgreen':   [  0/255, 158/255, 115/255],
-    'okabe_yellow':        [240/255, 228/255,  66/255],
-    'okabe_blue':          [  0/255, 114/255, 178/255],
-    'okabe_vermillion':    [213/255,  94/255,   0/255],
-    'okabe_reddishpurple': [204/255, 121/255, 167/255],
+    'okabe-orange':        [230/255, 159/255,   0/255],
+    'okabe-skyblue':       [ 86/255, 180/255, 233/255],
+    'okabe-green':         [  0/255, 158/255, 115/255],
+    'okabe-yellow':        [240/255, 228/255,  66/255],
+    'okabe-blue':          [  0/255, 114/255, 178/255],
+    'okabe-vermillion':    [213/255,  94/255,   0/255],
+    'okabe-reddishpurple': [204/255, 121/255, 167/255],
 }
 
 for color_name, rgb in okabe_ito.items():

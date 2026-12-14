@@ -27,7 +27,7 @@ Recommended use of these requires the following in PyMol:
 Every command prints its usage with `help <command>`, e.g. `help ESP`.
 
 ## Scripts
-- [`Style.py`](Style.py): Loads a clean PyMol styling developed by Jonathan Di Pietro (`bns`, `setPretty`, `MOs`, `MOs2`, `Add_VDW`)
+- [`Style.py`](Style.py): Loads a clean PyMol styling developed by Jonathan Di Pietro (`bns`, `bnsg` (gray75 carbons), `setPretty`, `wray` (save a PNG on an opaque white background), `MOs`, `MOs2`, `Add_VDW`)
 - [`*_plugin.py`](.): Loads the results of the relevant analyses in to PyMol for visualisation
 
 | Plugin | Command(s) | Reads (`m_rungen` flag) |

@@ -54,5 +54,6 @@ Arguments (`help ESP`):
 - `1, 1`: label the single most positive maximum and the single most negative minimum. Leave them blank to show all extrema.
 - `roma`: the palette (red = negative, blue = positive).
 - `-0.02, 0.05`: a fixed colour range in a.u.
+- Each extremum is its own object, numbered as in `surfanalysis.txt` (`esp_min5`, `esp_max7`), inside the groups `esp_min` and `esp_max`, so you can hide single ones.
 
 Without a range, the colours span the surface extrema, which for CF<sub>3</sub>I squeezes almost everything into red. Fix the range whenever you compare molecules, so they share one scale. Hide the colour bar with `disable esp_ramp`. [`ESP_CF3I.pml`](ESP_CF3I.pml) renders the figure above.

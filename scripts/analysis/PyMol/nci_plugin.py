@@ -7,7 +7,7 @@
 from pymol import cmd
 from colours import cmap_colours
 
-def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.04, cmap="roma", reverse=1):
+def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.04, cmap="roma", reverse=1, double=0):
     """
     DESCRIPTION
 
@@ -15,7 +15,7 @@ def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.0
 
     USAGE
 
-        NCI func1, func2, isovalue, vmin, vmax, cmap, reverse
+        NCI func1, func2, isovalue, vmin, vmax, cmap, reverse, double
 
     ARGUMENTS
 
@@ -25,6 +25,8 @@ def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.0
         vmin, vmax = colour ramp range (default: -0.04, 0.04)
         cmap       = colour map from CMAPS in colours.py (default: roma)
         reverse    = flip the colour map, 1 or 0 (default: 1)
+        double     = times to halve the RDG grid spacing (map_double) for a smoother
+                     surface from a coarse cube; each time is 8x the memory (default: 0)
 
         The usual NCI colours are blue at vmin (strong attraction, H-bonds), green near 0
         (weak vdW) and red at vmax (steric repulsion). roma runs red to blue, so the
@@ -38,6 +40,7 @@ def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.0
         NCI
         NCI func1.cub, func2.cub, 0.5, -0.04, 0.04, roma
         NCI func1.cub, func2.cub, cmap=vik
+        NCI func1.cub, func2.cub, double=1
     """
     colours = cmap_colours(cmap, reverse)
     n = len(colours)
@@ -50,6 +53,8 @@ def NCI(func1="func1.cub", func2="func2.cub", isovalue=0.5, vmin=-0.04, vmax=0.0
 
     cmd.load(func1, "nci_density")
     cmd.load(func2, "nci_rdg")
+    for _ in range(int(double)):
+        cmd.map_double("nci_rdg")
 
     cmd.isosurface("nci_surface", "nci_rdg", float(isovalue))
     cmd.ramp_new("nci_ramp", "nci_density", levels, colours)
