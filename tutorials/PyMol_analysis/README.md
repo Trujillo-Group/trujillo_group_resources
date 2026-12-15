@@ -20,7 +20,7 @@ Short, worked examples of the electronic-structure analyses the group uses. Ever
 
 ## One-time setup
 
-**CSF3**: put `orca_rungen` ([scripts/submission/CSF3/orca](../../scripts/submission/CSF3/orca)) and `m_rungen` ([scripts/submission/CSF3/multiwfn](../../scripts/submission/CSF3/multiwfn)) in `~/bin` and make them executable (`chmod u+x ~/bin/orca_rungen ~/bin/m_rungen`). `m_rungen` creates `~/multiwfn/settings.ini` (no GUI) the first time it runs.
+**CSF3**: put `orca_rungen` ([scripts/submission/CSF3/orca](../../scripts/submission/CSF3/orca)) and `m_rungen` ([scripts/submission/CSF3/multiwfn](../../scripts/submission/CSF3/multiwfn)) in `~/bin` and make them executable (`chmod u+x ~/bin/orca_rungen ~/bin/m_rungen`). `m_rungen` creates `~/multiwfn/settings.ini` (no GUI) the first time it runs. If `m_rungen` is then "command not found", `~/bin` is not on your `PATH`: add `export PATH=$HOME/bin:$PATH` to `~/.bashrc` and log in again.
 
 **Local machine**: install PyMOL and copy the [`PyMol`](../../scripts/analysis/PyMol) folder somewhere, e.g. `~/bin/PyMol`. Adding these two lines to `~/.pymolrc` styles every session:
 
@@ -51,7 +51,7 @@ run ~/bin/PyMol/esp_plugin.py
 ESP
 ```
 
-Every plugin command prints its options with `help <command>` (e.g. `help ESP`). To save a figure: `bg_color white`, `ray 1600, 1200`, `png figure.png, dpi=300`. Each tutorial folder has the `.pml` used for its figure, so you can open it in PyMOL and change the view.
+Every plugin command prints its options with `help <command>` (e.g. `help ESP`). To save a figure: `ray 1600, 1200` then `png figure.png, dpi=300` gives a transparent background (for slides and figure panels); `wray figure.png, 1600, 1200` saves it on white. Each tutorial folder has the `.pml` used for its figure, so you can open it in PyMOL and change the view.
 
 `m_rungen -h` lists all options:
 
