@@ -8,7 +8,9 @@
 
 NCI analysis (Johnson *et al.*, *J. Am. Chem. Soc.* 2010, **132**, 6498) finds non-covalent interactions from the electron density ρ alone, using the **reduced density gradient**
 
-$$s = \frac{|\nabla\rho|}{2(3\pi^2)^{1/3}\rho^{4/3}}$$
+```math
+s = \frac{|\nabla\rho|}{2(3\pi^2)^{1/3}\rho^{4/3}}
+```
 
 Far from a molecule, *s* is large. Where two fragments interact, the density flattens between them and *s* drops towards zero at low ρ. An isosurface of *s* (typically 0.5) therefore wraps around every interaction region.
 

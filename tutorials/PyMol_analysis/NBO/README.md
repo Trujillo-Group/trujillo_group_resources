@@ -8,7 +8,9 @@
 
 NBO analysis turns the computed wavefunction into the Lewis structure that best matches it: one- and two-centre orbitals for core electrons (CR), lone pairs (LP) and bonds (BD), plus the empty antibonds (BD\*) and Rydberg orbitals (RY). The Lewis structure is never perfect. Electron density "leaks" from filled Lewis NBOs (donors) into empty non-Lewis NBOs (acceptors), and second-order perturbation theory gives each leak a stabilisation energy
 
-$$E(2) = q_i\,\frac{F(i,j)^2}{\varepsilon_j - \varepsilon_i}$$
+```math
+E(2) = q_i\,\frac{F(i,j)^2}{\varepsilon_j - \varepsilon_i}
+```
 
 where *q<sub>i</sub>* is the donor occupancy, *F(i,j)* the NBO Fock matrix element between the two orbitals, and ε<sub>j</sub> − ε<sub>i</sub> their energy gap. A large E(2) means a strong delocalisation: hyperconjugation, resonance, or, between molecules, charge transfer such as the n<sub>O</sub> → σ\*<sub>O–H</sub> of a hydrogen bond or the n<sub>N</sub> → σ\*<sub>C–I</sub> of a halogen bond.
 

@@ -8,7 +8,9 @@
 
 For an open-shell molecule, the **spin density** is the difference between the α and β electron densities,
 
-$$\rho_s(\mathbf{r}) = \rho_\alpha(\mathbf{r}) - \rho_\beta(\mathbf{r})$$
+```math
+\rho_s(\mathbf{r}) = \rho_\alpha(\mathbf{r}) - \rho_\beta(\mathbf{r})
+```
 
 It shows where the unpaired electron(s) are, which is usually where a radical reacts (abstraction, addition, coupling). Positive regions (α excess) follow the singly occupied orbital. Small negative regions (β excess) come from **spin polarisation**: the unpaired α electron slightly unpairs neighbouring bonds, leaving a little β density next to it. ρ<sub>s</sub> integrates to N<sub>α</sub> − N<sub>β</sub> (1 for this doublet). The Mulliken and Löwdin atomic spin populations in the ORCA output share it out between the atoms (by basis functions, not by regions of space), so they also sum to 1 here.
 

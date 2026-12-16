@@ -8,7 +8,9 @@
 
 The molecular electrostatic potential is the energy felt by a unit positive charge at point **r**, from the nuclei (charges *Z<sub>A</sub>* at **R**<sub>A</sub>) and the electron density ρ:
 
-$$V(\mathbf{r}) = \sum_A \frac{Z_A}{|\mathbf{R}_A - \mathbf{r}|} - \int \frac{\rho(\mathbf{r}')}{|\mathbf{r}' - \mathbf{r}|}\, d\mathbf{r}'$$
+```math
+V(\mathbf{r}) = \sum_A \frac{Z_A}{|\mathbf{R}_A - \mathbf{r}|} - \int \frac{\rho(\mathbf{r}')}{|\mathbf{r}' - \mathbf{r}|}\, d\mathbf{r}'
+```
 
 It is usually shown on the ρ = 0.001 a.u. isodensity surface, which is roughly the molecule's van der Waals surface. Negative regions (lone pairs, π clouds, anions) attract electrophiles and H-bond donors. Positive regions (acidic H, σ-holes, cations) attract nucleophiles and Lewis bases. The local surface extrema **V<sub>S,max</sub>** and **V<sub>S,min</sub>** are a quick, quantitative measure of how strongly a site will interact.
 
