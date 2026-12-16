@@ -1,8 +1,9 @@
-# Holy grail of Analyses Visualisation
-Majority of work done by Jonathan Di Pietro - Extended `Style.py` (originally by Rob Paton), developed `esp_plugin.py`, `nci_plugin.py` \
-Work done by James O'Brien - Expanded existing plugin scripts to include `nbo_plugin.py`, `qtaim_plugin.py`, `igmh_plugin.py`, `ibo_plugin.py`, `spin_plugin.py`
+# PyMOL analysis scripts
 
-These scripts allow for the easy visualisation of various analyses techniques through the PyMol software.
+PyMOL scripts for figures of electronic-structure analyses.
+
+Credits: Rob Paton (original `Style.py`), Jonathan Di Pietro (`Style.py` extensions, ESP, NCI, QTAIM), James O'Brien (other plugins).
+
 The cube files and text files they read are made on CSF3 with [`m_rungen`](../../submission/CSF3/multiwfn/m_rungen) (Multiwfn) from an ORCA `.gbw` file.
 
 Step-by-step examples for every analysis are in [`tutorials/PyMol_analysis`](../../../tutorials/PyMol_analysis/README.md).

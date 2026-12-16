@@ -6,7 +6,7 @@ This directory contains a collection of scripts that can be used to analyse and 
 
 ### General
 
-- [`Style.py`](PyMol/Style.py): PyMol styling (`bns`, `setPretty`, `MOs`), after Rob Paton's original, extended by Jonathan Di Pietro
+- [`Style.py`](PyMol/Style.py): PyMOL styling (`bns`, `setPretty`, `MOs`)
 
 - [`*_plugin.py`](PyMol/): PyMol scripts for automated visualisation of various analyses (ESP, NBO, QTAIM, NCI, Spin Density, IGMH, IBO, MOs); see the [tutorials](../../tutorials/PyMol_analysis/README.md)
 
